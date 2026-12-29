@@ -751,7 +751,7 @@ function drawMap(features) {
  if (markers.length && !map._userMoved) {
   const bounds = clusters.getBounds();
   if (bounds.isValid()) {
-   map.fitBounds(bounds, { padding:, maxZoom: 14 });
+   map.fitBounds(bounds, { padding:[30, 30], maxZoom: 14 });
   }
  }
 }
