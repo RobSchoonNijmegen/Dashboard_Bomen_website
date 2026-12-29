@@ -967,6 +967,7 @@ function applyFilters() {
 
 function updateDashboard(features) {
  const counts=countsBySpecies(features);
+ const allCounts=countsBySpecies(allFeatures);
 
  const known=counts.filter(x=>x[0]!=='Onbekend');
  const total=features.length;
@@ -986,10 +987,10 @@ function updateDashboard(features) {
  $('valuable').textContent=formatNumber(valuable);
  $('monumental').textContent=formatNumber(monumental);
 
- updateSpeciesFilter(counts);
+ updateSpeciesFilter(allCounts);
  updateSpeciesList(counts);
- updateSpeciesCharts(counts);
- updateDiversity(counts,total);
+ updateSpeciesCharts(counts, total);
+ updateDiversity(counts, total);
  updateTaxonomy(counts);
  updateWijken(features);
 }
@@ -1016,6 +1017,11 @@ function updateSpeciesFilter(counts) {
 }
 
 function updateSpeciesList(counts) {
+ if(!counts.length) {
+  $('speciesList').innerHTML='<p class="small">Geen bomen gevonden voor dit filter.</p>';
+  return;
+ }
+
  $('speciesList').innerHTML=
   counts.slice(0,20).map(([name,count])=>
    '<div class="species"><span>'+
@@ -1051,7 +1057,7 @@ function createChart(id,type,labels,datasets,options={}) {
  });
 }
 
-function updateSpeciesCharts(counts) {
+function updateSpeciesCharts(counts, total) {
  const top=counts
   .filter(x=>x[0]!=='Onbekend')
   .slice(0,10);
@@ -1091,8 +1097,8 @@ function updateSpeciesCharts(counts) {
   counts.map(([name,count])=>
    '<tr><td>'+safe(name)+'</td><td>'+
    formatNumber(count)+'</td><td>'+
-   (allFeatures.length?
-    (100*count/allFeatures.length).toFixed(2):0)+
+   (total?
+    (100*count/total).toFixed(2):0)+
    '%</td></tr>'
   ).join('')+
   '</tbody></table>';
@@ -1104,10 +1110,16 @@ function updateSpeciesCharts(counts) {
 
 function updateDiversity(counts,total) {
  const valid=counts.filter(x=>x[0]!=='Onbekend');
-
  const sum=valid.reduce((s,x)=>s+x[1],0);
 
- if(!sum || valid.length===0) return;
+ if(!sum || valid.length===0) {
+  $('shannon').textContent='–';
+  $('simpson').textContent='–';
+  $('evenness').textContent='–';
+  $('dominance').textContent='–';
+  if(charts.diversityChart) charts.diversityChart.destroy();
+  return;
+ }
 
  const proportions=valid.map(x=>x[1]/sum);
 
@@ -1254,7 +1266,7 @@ $('taxonomyFile').addEventListener('change',async event=>{
    Object.keys(taxonomy).length+
    ' soorten ingelezen uit de aanvullende soortenlijst.';
 
-  updateTaxonomy(countsBySpecies(allFeatures));
+  updateTaxonomy(countsBySpecies(visibleFeatures));
 
  } catch(error) {
   $('taxonomyStatus').textContent=
@@ -1267,7 +1279,7 @@ $('taxonomyFile').addEventListener('change',async event=>{
 ===================================================== */
 
 function updateWijken(features) {
- const p=features[0]?.properties || {};
+ const p=features[0]?.properties || allFeatures[0]?.properties || {};
 
  const wijkField=findField(
   p,
@@ -1346,8 +1358,8 @@ function updateWijken(features) {
 ===================================================== */
 
 function downloadCSV() {
- if(!allFeatures.length) {
-  alert('Er zijn nog geen boomgegevens geladen.');
+ if(!visibleFeatures.length) {
+  alert('Er zijn geen boomgegevens om te exporteren.');
   return;
  }
 
@@ -1357,7 +1369,7 @@ function downloadCSV() {
   headers.map(csvCell).join(';')
  ];
 
- allFeatures.forEach(feature=>{
+ visibleFeatures.forEach(feature=>{
   const p=feature.properties || {};
 
   lines.push(
@@ -1408,9 +1420,10 @@ document.querySelectorAll('.tabs button').forEach(button=>{
  });
 });
 
-$('applyFilters').addEventListener(
- 'click',applyFilters
-);
+$('applyFilters').addEventListener('click',applyFilters);
+$('speciesFilter').addEventListener('change',applyFilters);
+$('specialFilter').addEventListener('change',applyFilters);
+$('search').addEventListener('input',applyFilters);
 
 $('clearFilters').addEventListener('click',()=>{
  $('speciesFilter').value='';
