@@ -221,8 +221,9 @@ td,th {
  border-bottom:1px solid #edf1ed;
 }
 td:first-child {
- font-weight:bold;
- overflow-wrap:anywhere;
+ font-weight: bold;
+ white-space: nowrap;
+ padding-right: 16px;
 }
 footer {
  padding:25px;
@@ -231,9 +232,12 @@ footer {
  font-size:12px;
 }
 .leaflet-popup-content {
- min-width: 400px;
- max-height: 300px;
+ min-width: 360px !important;
+ max-height: 320px;
  overflow: auto;
+}
+.leaflet-popup-content table {
+ width: 100%;
 }
 @media(max-width:900px) {
  .cards {grid-template-columns:repeat(2,1fr)}
