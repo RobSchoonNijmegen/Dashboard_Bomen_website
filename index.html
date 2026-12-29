@@ -237,7 +237,21 @@ footer {
  overflow: auto;
 }
 .leaflet-popup-content table {
- width: 100%;
+ width: 100% !important;
+ table-layout: auto !important;
+}
+.leaflet-popup-content td:first-child {
+ width: 45% !important;
+ min-width: 150px !important;
+ white-space: nowrap !important;
+ word-break: normal !important;
+ overflow-wrap: normal !important;
+ padding-right: 16px !important;
+ font-weight: bold;
+}
+.leaflet-popup-content td:last-child {
+ width: 55% !important;
+ white-space: normal !important;
 }
 @media(max-width:900px) {
  .cards {grid-template-columns:repeat(2,1fr)}
