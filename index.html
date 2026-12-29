@@ -690,7 +690,6 @@ function extractLatLon(geometry) {
 
  let coords = geometry.coordinates;
 
- // Pak het eerste punt bij MultiPoint, LineString of Polygon
  while (Array.isArray(coords[0])) {
   coords = coords[0];
  }
@@ -698,20 +697,17 @@ function extractLatLon(geometry) {
  let [x, y] = coords;
  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
 
- // Controleer of de coördinaten in RD New (EPSG:28992) staan i.p.v. WGS84
  if (x > 1000 && y > 1000) {
   return rdToWgs84(x, y);
  }
 
- // Als lat/lon omgedraaid zijn (Nederland ligt rond lat 51.8, lon 5.8)
  if (x > 50 && x < 54 && y > 3 && y < 8) {
   return [x, y];
  }
 
- return [y, x]; // [lat, lon]
+ return [y, x];
 }
 
-// Eenvoudige conversie van Rijksdriehoek (EPSG:28992) naar WGS84 (lat, lon)
 function rdToWgs84(x, y) {
  const dX = (x - 155000) * 1e-5;
  const dY = (y - 463000) * 1e-5;
@@ -752,7 +748,6 @@ function drawMap(features) {
 
  clusters.addLayers(markers);
 
- // Controleer expliciet of bounds geldig zijn voordat fitBounds wordt aangeroepen
  if (markers.length && !map._userMoved) {
   const bounds = clusters.getBounds();
   if (bounds.isValid()) {
