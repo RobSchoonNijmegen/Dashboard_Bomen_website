@@ -685,28 +685,65 @@ function popupContent(feature) {
  rows+'</table>';
 }
 
+function extractLatLon(geometry) {
+ if (!geometry || !geometry.coordinates) return null;
+
+ let coords = geometry.coordinates;
+
+ // Pak het eerste punt bij MultiPoint, LineString of Polygon
+ while (Array.isArray(coords[0])) {
+  coords = coords[0];
+ }
+
+ let [x, y] = coords;
+ if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+
+ // Controleer of de coördinaten in RD New (EPSG:28992) staan i.p.v. WGS84
+ if (x > 1000 && y > 1000) {
+  return rdToWgs84(x, y);
+ }
+
+ // Als lat/lon omgedraaid zijn (Nederland ligt rond lat 51.8, lon 5.8)
+ if (x > 50 && x < 54 && y > 3 && y < 8) {
+  return [x, y];
+ }
+
+ return [y, x]; // [lat, lon]
+}
+
+// Eenvoudige conversie van Rijksdriehoek (EPSG:28992) naar WGS84 (lat, lon)
+function rdToWgs84(x, y) {
+ const dX = (x - 155000) * 1e-5;
+ const dY = (y - 463000) * 1e-5;
+
+ const lat = 52.15517440 +
+  (3235.65389 * dY - 32.58297 * dX * dX - 0.24750 * dY * dY -
+   0.84978 * dX * dX * dY - 0.06550 * dY * dY * dY - 0.01709 * dX * dX * dY * dY) / 3600;
+
+ const lon = 5.38720621 +
+  (5260.52916 * dX + 105.94684 * dX * dY + 2.45656 * dX * dY * dY -
+   0.81885 * dX * dX * dX + 0.05594 * dX * dY * dY * dY - 0.05607 * dX * dX * dX * dY) / 3600;
+
+ return [lat, lon];
+}
+
 function drawMap(features) {
  clusters.clearLayers();
+ const markers = [];
 
- const markers=[];
+ features.forEach(feature => {
+  const latLon = extractLatLon(feature.geometry);
+  if (!latLon) return;
 
- features.forEach(feature=>{
-  const coords=feature.geometry?.coordinates;
+  const [lat, lon] = latLon;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return;
 
-  if(!coords || coords.length<2) return;
-
-  const [lon,lat]=coords;
-
-  if(!Number.isFinite(lat) || !Number.isFinite(lon)) {
-   return;
-  }
-
-  const marker=L.circleMarker([lat,lon],{
-   radius:5,
-   color:'#ffffff',
-   weight:1,
-   fillColor:markerColor(feature),
-   fillOpacity:.9
+  const marker = L.circleMarker([lat, lon], {
+   radius: 5,
+   color: '#ffffff',
+   weight: 1,
+   fillColor: markerColor(feature),
+   fillOpacity: 0.9
   });
 
   marker.bindPopup(popupContent(feature));
@@ -715,14 +752,14 @@ function drawMap(features) {
 
  clusters.addLayers(markers);
 
- if(markers.length && !map._userMoved) {
-  map.fitBounds(
-   clusters.getBounds(),
-   {padding:[25,25],maxZoom:14}
-  );
+ // Controleer expliciet of bounds geldig zijn voordat fitBounds wordt aangeroepen
+ if (markers.length && !map._userMoved) {
+  const bounds = clusters.getBounds();
+  if (bounds.isValid()) {
+   map.fitBounds(bounds, { padding:, maxZoom: 14 });
+  }
  }
 }
-
 /* =====================================================
    WFS CAPABILITIES
 ===================================================== */
