@@ -903,13 +903,11 @@ async function loadTrees(layer) {
 
    fields=Object.keys(page[0].properties || {});
 
-  speciesField = fields.includes('NAAM_NEDERLANDS')
-    ? 'NAAM_NEDERLANDS'
-    : findField(
-       page[0].properties,
-       ['naam_nederlands', 'nederlands', 'boomsoort', 'soortnaam', 'soort', 'species']
-      );
-
+   speciesField=findField(
+    page[0].properties,
+    ['boomsoort','soortnaam','soort','species']
+   );
+   
    firstPage=false;
   }
 
