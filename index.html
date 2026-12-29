@@ -1279,14 +1279,7 @@ $('taxonomyFile').addEventListener('change',async event=>{
 ===================================================== */
 
 function updateWijken(features) {
- const p=features[0]?.properties || allFeatures[0]?.properties || {};
- const keys=Object.keys(p);
-
- // Zoek eerst specifiek naar een veld met 'naam', en sla velden met 'nr', 'nummer' of 'code' over
- const wijkField=
-  keys.find(k => /wijk.*naam|naam.*wijk|buurt.*naam|naam.*buurt/i.test(k)) ||
-  keys.find(k => /(wijk|buurt)/i.test(k) && !/(nr|nummer|code|id)/i.test(k)) ||
-  findField(p, ['wijknaam','wijk','buurtnaam','buurt']);
+ const wijkField = 'WIJKNAAM'; 
 
  if(!wijkField) {
   $('wijkNotice').textContent=
