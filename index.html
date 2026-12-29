@@ -259,7 +259,7 @@ footer {
 
 <header>
  <div class="header-row">
-  <div class="logo">??</div>
+  <div class="logo"></div>
   <div>
    <h1>Bomen Nijmegen</h1>
    <p>Ontdek de bomen, soortenrijkdom en biodiversiteit van onze stad.</p>
@@ -275,29 +275,29 @@ footer {
 
 <section class="cards">
  <div class="card">
-  <strong id="total">–</strong>
+  <strong id="total">â€“</strong>
   <span>Ingelezen bomen</span>
  </div>
  <div class="card">
-  <strong id="speciesCount">–</strong>
+  <strong id="speciesCount">â€“</strong>
   <span>Verschillende boomsoorten</span>
  </div>
  <div class="card">
-  <strong id="valuable">–</strong>
+  <strong id="valuable">â€“</strong>
   <span>Waardevolle bomen</span>
  </div>
  <div class="card">
-  <strong id="monumental">–</strong>
+  <strong id="monumental">â€“</strong>
   <span>Monumentale bomen</span>
  </div>
 </section>
 
 <div class="tabs">
  <button class="active" data-view="kaart">??? Bomenkaart</button>
- <button data-view="soorten">?? Boomsoorten</button>
- <button data-view="bio">?? Biodiversiteit</button>
- <button data-view="wijk">??? Wijken</button>
- <button data-view="informatie">?? Databron</button>
+ <button data-view="soorten">Boomsoorten</button>
+ <button data-view="bio">Biodiversiteit</button>
+ <button data-view="wijk">Wijken</button>
+ <button data-view="informatie">Databron</button>
 </div>
 
 <!-- KAART -->
@@ -390,7 +390,7 @@ footer {
 
   <div class="chart-grid">
    <div class="metric">
-    <strong id="shannon">–</strong>
+    <strong id="shannon">â€“</strong>
     Shannon-diversiteitsindex
     <p class="small">
      Hoger betekent meer diversiteit en/of een
@@ -399,7 +399,7 @@ footer {
    </div>
 
    <div class="metric">
-    <strong id="dominance">–</strong>
+    <strong id="dominance">â€“</strong>
     Aandeel grootste boomsoort
     <p class="small">
      Percentage van alle ingelezen bomen dat tot de
@@ -408,7 +408,7 @@ footer {
    </div>
 
    <div class="metric">
-    <strong id="simpson">–</strong>
+    <strong id="simpson">â€“</strong>
     Simpson-diversiteit
     <p class="small">
      1 minus de kans dat twee willekeurig gekozen bomen
@@ -417,7 +417,7 @@ footer {
    </div>
 
    <div class="metric">
-    <strong id="evenness">–</strong>
+    <strong id="evenness">â€“</strong>
     Shannon-evenness
     <p class="small">
      Mate waarin de bomen gelijkmatig over de soorten
@@ -486,7 +486,7 @@ footer {
 
   <p>
    <b>Primaire bron:</b>
-   Gemeente Nijmegen – Open Data, dataset Bomen.
+   Gemeente Nijmegen â€“ Open Data, dataset Bomen.
   </p>
 
   <p><b>WFS-service:</b></p>
@@ -494,7 +494,7 @@ footer {
 
   <p>
    <b>Kaartachtergrond:</b>
-   PDOK BRT Achtergrondkaart – Kadaster.
+   PDOK BRT Achtergrondkaart â€“ Kadaster.
   </p>
 
   <p>
@@ -504,17 +504,17 @@ footer {
 
   <p>
    <b>Laatste gegevensophaal:</b>
-   <span id="lastUpdate">–</span>
+   <span id="lastUpdate">â€“</span>
   </p>
 
   <p>
    <b>Ingelezen WFS-laag:</b>
-   <span id="layerInfo">–</span>
+   <span id="layerInfo">â€“</span>
   </p>
 
   <p>
    <b>Aantal ingelezen records:</b>
-   <span id="recordInfo">–</span>
+   <span id="recordInfo">â€“</span>
   </p>
 
   <p><b>Beschikbare velden:</b></p>
@@ -531,8 +531,8 @@ footer {
 </main>
 
 <footer>
- Gemeente Nijmegen – Open Data | Dataset Bomen |
- Kaartachtergrond © Kadaster / PDOK |
+ Gemeente Nijmegen â€“ Open Data | Dataset Bomen |
+ Kaartachtergrond Â© Kadaster / PDOK |
  Dashboard voor inwoners
 </footer>
 
@@ -645,7 +645,7 @@ L.tileLayer(
   minZoom:6,
   maxZoom:19,
   attribution:
-   '© Kadaster / PDOK – BRT Achtergrondkaart'
+   'Â© Kadaster / PDOK â€“ BRT Achtergrondkaart'
  }
 ).addTo(map);
 
@@ -1246,7 +1246,7 @@ function updateWijken(features) {
  if(!wijkField) {
   $('wijkNotice').textContent=
    'Geen herkenbaar wijk- of buurtveld gevonden in de ingelezen WFS-laag. '+
-   'De wijkanalyse wordt pas beschikbaar na koppeling van een officiële '+
+   'De wijkanalyse wordt pas beschikbaar na koppeling van een officiÃ«le '+
    'wijkgrenzenlaag en ruimtelijke koppeling van de bomen.';
 
   $('wijkContent').innerHTML=
