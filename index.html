@@ -34,6 +34,7 @@
     }
     * { box-sizing:border-box; }
     body { margin:0; background:#f3f6f2; color:var(--ink); font-family:Arial,Helvetica,sans-serif; }
+    body.loading { cursor:wait; }
     header { background:linear-gradient(120deg,#143d2c,#286b48); color:#fff; padding:28px 5%; }
     header h1 { margin:0 0 8px; font-size:30px; }
     header p { margin:0; color:#d9e8dc; }
@@ -93,9 +94,10 @@
     .chart-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
     .chart-box { min-height:310px; position:relative; }
     .chart-box canvas { max-height:270px; }
-    /* FIX: diversityChart krijgt meer hoogte voor de labels */
     #diversityChart { max-height:none !important; }
-    .diversity-box { min-height:500px; position:relative; }
+    .diversity-box { position:relative; overflow:hidden; min-height:500px; }
+    .wijk-chart-box { position:relative; overflow:hidden; }
+    #wijkChart { max-height:none !important; }
     .metric { background:var(--light); padding:16px; border-radius:9px; }
     .metric strong { display:block; font-size:25px; color:var(--green); }
     .species-list { max-height:390px; overflow:auto; }
@@ -171,7 +173,6 @@
 
   <nav class="tabs" aria-label="Dashboardonderdelen">
     <button class="active" data-view="kaart" type="button">Bomenkaart</button>
-    <button data-view="soorten" type="button">Boomsoorten</button>
     <button data-view="bio" type="button">Biodiversiteit</button>
     <button data-view="wijk" type="button">Wijken</button>
     <button data-view="informatie" type="button">Databron</button>
@@ -225,21 +226,6 @@
     </div>
   </section>
 
-  <section class="view" id="soorten">
-    <div class="panel">
-      <h2>Verdeling van boomsoorten</h2>
-      <p class="small">De aantallen worden berekend op basis van de ingelezen WFS-records en volgen de actieve filters.</p>
-      <div class="chart-grid">
-        <div class="chart-box"><canvas id="speciesChart" aria-label="Verdeling van boomsoorten"></canvas></div>
-        <div class="chart-box"><canvas id="topChart" aria-label="Top tien boomsoorten"></canvas></div>
-      </div>
-    </div>
-    <div class="panel">
-      <h2>Soortenregister</h2>
-      <div id="speciesTable" class="table-wrap">Nog geen gegevens beschikbaar.</div>
-    </div>
-  </section>
-
   <section class="view" id="bio">
     <div class="panel">
       <h2>Biodiversiteit in Nijmegen</h2>
@@ -253,8 +239,12 @@
     </div>
     <div class="panel">
       <h2>Soortendominantie</h2>
-      <!-- FIX: diversity-box klasse voor extra hoogte labels -->
-      <div class="diversity-box"><canvas id="diversityChart" aria-label="Aandelen van de meest voorkomende boomsoorten"></canvas></div>
+      <div style="margin-bottom:10px;">
+        <button class="action" id="toggleDiversityChart" type="button">Toon alle boomsoorten</button>
+      </div>
+      <div class="diversity-box" id="diversityChartBox">
+        <canvas id="diversityChart" aria-label="Aandelen van de meest voorkomende boomsoorten"></canvas>
+      </div>
     </div>
     <div class="panel">
       <h2>Inheemse en uitheemse soorten</h2>
@@ -270,11 +260,9 @@
     <div class="panel">
       <h2>Biodiversiteit per wijk</h2>
       <div id="wijkNotice" class="notice">Wijkgegevens worden geladen.</div>
-      <div id="wijkContent" class="table-wrap">Wijkgegevens worden geladen...</div>
-    </div>
-    <div class="panel">
-      <h2>Aantal geregistreerde bomen per wijk</h2>
-      <div class="chart-box"><canvas id="wijkChart" aria-label="Aantal bomen per wijk"></canvas></div>
+      <div class="wijk-chart-box" id="wijkChartBox">
+        <canvas id="wijkChart" aria-label="Aantal bomen en boomsoorten per wijk"></canvas>
+      </div>
     </div>
   </section>
 
@@ -311,7 +299,6 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<!-- FIX: chartjs-plugin-datalabels voor labels op staven -->
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
 
@@ -338,27 +325,30 @@ const POPUP_MIN_WIDTH = 400;
 const POPUP_MAX_WIDTH = 600;
 const SPECIES_TOP_N  = 10;
 const WIJK_NAAM_VELD = "WIJKNAAM";
+const BAR_HEIGHT_DIV = 32;
 
-// FIX: datalabels plugin globaal registreren voor Chart.js
-// Alleen registreren voor het diversityChart — overige charts
-// schakelen de plugin per instantie uit via plugins.datalabels.display:false
 Chart.register(ChartDataLabels);
 
 const $ = id => document.getElementById(id);
-let allFeatures    = [];
-let visibleFeatures= [];
-let allMarkers     = [];
-let fields         = [];
-let speciesField   = null;
-let layerName      = "";
-let wijkLayerName  = "";
-let gemeenteLayerName = "";
-let wijkFeatures   = [];
-let charts         = {};
-let taxonomy       = {...VERIFIED_TAXONOMY};
-let loadingToken   = 0;
-// FIX: totaal aantal bomen bewaren voor absolute aantallen in diversityChart
-let diversityTotal = 0;
+
+function setLoading(active) {
+  document.body.classList.toggle("loading", active);
+}
+
+let allFeatures      = [];
+let visibleFeatures  = [];
+let allMarkers       = [];
+let fields           = [];
+let speciesField     = null;
+let layerName        = "";
+let wijkLayerName    = "";
+let gemeenteLayerName= "";
+let wijkFeatures     = [];
+let charts           = {};
+let taxonomy         = {...VERIFIED_TAXONOMY};
+let loadingToken     = 0;
+let diversityTotal   = 0;
+let diversityShowAll = false;
 
 /* =====================================================
    INDEXEDDB CACHE
@@ -468,7 +458,7 @@ function parseCsv(text) {
     if((c==="\n"||c==="\r")&&!quoted) break;
     if(!quoted) header+=c;
   }
-  const delimiter=(header.match(/;/g)||[]).length>=(header.match(/,/g)||[]).length?";":","
+  const delimiter=(header.match(/;/g)||[]).length>=(header.match(/,/g)||[]).length?";":",";
   const rows=[]; let row=[],cell=""; quoted=false;
   for(let i=0;i<input.length;i++){
     const c=input[i],next=input[i+1];
@@ -519,7 +509,7 @@ const wijkenLayer=L.geoJSON(null,{
     layer.on({
       mouseover: e=>{ if($("wijkFilter").value!==naam) e.target.setStyle(wijkStyleHover); },
       mouseout:  e=>{ if($("wijkFilter").value!==naam) wijkenLayer.resetStyle(e.target); },
-      click:     e=>{ setWijkFilter($("wijkFilter").value===naam?"":naam); L.DomEvent.stopPropagation(e); }
+      click: e=>{ setWijkFilter($("wijkFilter").value===naam?"":naam); L.DomEvent.stopPropagation(e); }
     });
   }
 }).addTo(map);
@@ -619,9 +609,7 @@ function updateWijkStijlen(actieveNaam){
 }
 function setWijkFilter(naam){
   const select=$("wijkFilter");
-  select.removeEventListener("change",onWijkFilterChange);
   select.value=naam;
-  select.addEventListener("change",onWijkFilterChange);
   updateWijkStijlen(naam);
   applyFilters();
 }
@@ -704,11 +692,12 @@ async function loadTrees(layer,forceRefresh=false){
   allFeatures=[];
   allMarkers=[];
   clusters.clearLayers();
+  setLoading(true);
   if(!forceRefresh){
     status("Cache controleren...","loading");
     const cached=await cacheRead(layer);
     if(cached&&(Date.now()-cached.timestamp)<CACHE_TTL_MS){
-      if(token!==loadingToken) return;
+      if(token!==loadingToken){ setLoading(false); return; }
       allFeatures  =cached.features;
       fields       =cached.fields;
       speciesField =cached.speciesField;
@@ -724,13 +713,14 @@ async function loadTrees(layer,forceRefresh=false){
       updateSpeciesFilter(countsBySpecies(allFeatures));
       updateWijkFilterDropdown();
       applyFilters();
+      setLoading(false);
       return;
     }
   }
   status("Verbinden met de gemeentelijke WFS...","loading");
   let startIndex=0,pageCount=0,firstPage=true;
   while(true){
-    if(token!==loadingToken) return;
+    if(token!==loadingToken){ setLoading(false); return; }
     pageCount++;
     if(pageCount>MAX_PAGES) throw new Error("Veiligheidslimiet bereikt.");
     status(`Boomgegevens ophalen... ${formatNumber(allFeatures.length)} bomen verwerkt.`,"loading");
@@ -748,7 +738,7 @@ async function loadTrees(layer,forceRefresh=false){
     startIndex+=page.length;
     if(page.length<PAGE_SIZE) break;
   }
-  if(token!==loadingToken) return;
+  if(token!==loadingToken){ setLoading(false); return; }
   if(!allFeatures.length) throw new Error("Geen boomrecords ontvangen.");
   allFeatures.forEach((f,i)=>f._markerIndex=i);
   $("lastUpdate").textContent =new Date().toLocaleString("nl-NL");
@@ -765,6 +755,7 @@ async function loadTrees(layer,forceRefresh=false){
   updateSpeciesFilter(countsBySpecies(allFeatures));
   updateWijkFilterDropdown();
   applyFilters();
+  setLoading(false);
 }
 
 /* =====================================================
@@ -773,7 +764,6 @@ async function loadTrees(layer,forceRefresh=false){
 function updateWijkFilterDropdown(){
   const select=$("wijkFilter");
   const previous=select.value;
-  select.removeEventListener("change",onWijkFilterChange);
   select.replaceChildren(new Option("Alle wijken",""));
   const namen=[...new Set(
     allFeatures.map(f=>(f.properties||{})[WIJK_NAAM_VELD])
@@ -781,7 +771,6 @@ function updateWijkFilterDropdown(){
   )].sort((a,b)=>String(a).localeCompare(String(b),"nl"));
   namen.forEach(naam=>select.add(new Option(naam,naam)));
   if([...select.options].some(o=>o.value===previous)) select.value=previous;
-  select.addEventListener("change",onWijkFilterChange);
 }
 
 /* =====================================================
@@ -806,18 +795,12 @@ function applyFilters(){
   drawMap(visibleFeatures);
   updateDashboard(visibleFeatures);
 }
-function onWijkFilterChange(){
-  updateWijkStijlen($("wijkFilter").value);
-  applyFilters();
-}
 function updateSpeciesFilter(counts){
   const select=$("speciesFilter");
   const previous=select.value;
-  select.removeEventListener("change",applyFilters);
   select.replaceChildren(new Option("Alle boomsoorten",""));
   counts.forEach(([name])=>{ if(name!=="Onbekend") select.add(new Option(name,name)); });
   if([...select.options].some(o=>o.value===previous)) select.value=previous;
-  select.addEventListener("change",applyFilters);
 }
 function updateDashboard(features){
   const counts=countsBySpecies(features);
@@ -833,7 +816,6 @@ function updateDashboard(features){
   $("valuable").textContent    =formatNumber(valuable);
   $("monumental").textContent  =formatNumber(monumental);
   updateSpeciesList(counts);
-  updateSpeciesCharts(counts,features.length);
   updateDiversity(counts);
   updateTaxonomy(counts);
   updateWijkAnalysis(features);
@@ -848,8 +830,6 @@ function updateSpeciesList(counts){
 /* =====================================================
    GRAFIEKEN
    ===================================================== */
-// FIX: createChart schakelt datalabels standaard UIT voor alle charts
-//      behalve het diversityChart, dat zijn eigen configuratie krijgt.
 function createChart(id,type,labels,datasets,options={}){
   const canvas=$(id);if(!canvas) return;
   if(charts[id]) charts[id].destroy();
@@ -859,22 +839,11 @@ function createChart(id,type,labels,datasets,options={}){
       responsive:true,maintainAspectRatio:false,
       plugins:{
         legend:{display:type==="doughnut"},
-        // Datalabels standaard uitgeschakeld — diversityChart overschrijft dit
         datalabels:{display:false}
       },
       ...options
     }
   });
-}
-
-function updateSpeciesCharts(counts,total){
-  const top=counts.filter(([n])=>n!=="Onbekend").slice(0,10);
-  const palette=["#174b36","#39875a","#8dbb75","#d3a54c","#6799a0","#8c76aa","#b4a1c6","#a5bd8a","#c28e66","#71917e"];
-  createChart("speciesChart","doughnut",top.map(x=>x[0]),[{data:top.map(x=>x[1]),backgroundColor:palette}]);
-  createChart("topChart","bar",top.map(x=>x[0]),[{label:"Aantal bomen",data:top.map(x=>x[1]),backgroundColor:"#39875a"}],{indexAxis:"y"});
-  $("speciesTable").innerHTML=`<table><thead><tr><th>Boomsoort</th><th>Aantal</th><th>Aandeel</th></tr></thead><tbody>${
-    counts.map(([n,c])=>`<tr><td>${safe(n)}</td><td>${formatNumber(c)}</td><td>${total?(100*c/total).toFixed(2):"0.00"}%</td></tr>`).join("")
-  }</tbody></table>`;
 }
 
 function updateDiversity(counts){
@@ -895,52 +864,40 @@ function updateDiversity(counts){
   $("evenness").textContent=evenness.toFixed(3);
   $("dominance").textContent=dominance.toFixed(1)+"%";
 
-  const top15      = valid.slice(0,15);
-  const labels     = top15.map(x=>x[0]);
-  const percentages= top15.map(x=>100*x[1]/sum);
-  const absoluten  = top15.map(x=>x[1]);
+  // GEWIJZIGD: top 10 als standaard (was top 15)
+  const slice      = diversityShowAll ? valid : valid.slice(0,10);
+  const labels     = slice.map(x=>x[0]);
+  const percentages= slice.map(x=>100*x[1]/sum);
+  const absoluten  = slice.map(x=>x[1]);
   diversityTotal   = sum;
+
+  const chartHeight=Math.max(500, slice.length * BAR_HEIGHT_DIV);
+  $("diversityChartBox").style.height=chartHeight+"px";
+
+  // GEWIJZIGD: knoptekst verwijst naar 'top tien' (was 'top 15')
+  $("toggleDiversityChart").textContent=diversityShowAll
+    ?"Toon top tien"
+    :"Toon alle boomsoorten";
 
   const canvas=$("diversityChart");if(!canvas) return;
   if(charts.diversityChart) charts.diversityChart.destroy();
-
-  // FIX: diversityChart met datalabels — toont absoluut aantal + percentage per staaf
   charts.diversityChart=new Chart(canvas,{
     type:"bar",
-    data:{
-      labels,
-      datasets:[{
-        label:"Aandeel (%)",
-        data:percentages,
-        backgroundColor:"#39875a",
-        // Absoluut aantal opslaan als extra data voor gebruik in datalabels
-        absoluten
-      }]
-    },
+    data:{labels,datasets:[{
+      label:"Aandeel (%)",data:percentages,backgroundColor:"#39875a",absoluten
+    }]},
     options:{
-      responsive:true,
-      maintainAspectRatio:false,
-      indexAxis:"y",
-      layout:{ padding:{ right:130 } },
+      responsive:true,maintainAspectRatio:false,indexAxis:"y",
+      layout:{padding:{right:130}},
       scales:{
-        x:{
-          display:true,
-          title:{ display:true, text:"Aandeel (%)" },
-          // Extra ruimte rechts zodat labels niet afgekapt worden
-          grace:"15%"
-        },
-        y:{ display:true }
+        x:{display:true,title:{display:true,text:"Aandeel (%)"},grace:"15%"},
+        y:{display:true}
       },
       plugins:{
-        legend:{ display:false },
+        legend:{display:false},
         datalabels:{
-          display:true,
-          anchor:"end",
-          align:"end",
-          color:"#23352b",
-          font:{ size:11 },
-          // FIX: label toont absoluut aantal + percentage
-          formatter:(value, context)=>{
+          display:true,anchor:"end",align:"end",color:"#23352b",font:{size:11},
+          formatter:(value,context)=>{
             const abs=context.dataset.absoluten[context.dataIndex];
             return `${formatNumber(abs)} (${value.toFixed(1)}%)`;
           }
@@ -998,14 +955,12 @@ function updateWijkAnalysis(features){
   const groups={};
   if(!features.length){
     $("wijkNotice").textContent="Geen bomen beschikbaar voor wijkanalyse.";
-    $("wijkContent").textContent="Pas de filters aan om resultaten te tonen.";
     if(charts.wijkChart){charts.wijkChart.destroy();delete charts.wijkChart;}
     return;
   }
   const eersteFeature=features[0]?.properties||{};
   if(!(WIJK_NAAM_VELD in eersteFeature)){
     $("wijkNotice").textContent=`Veld '${WIJK_NAAM_VELD}' niet gevonden in de bomenregistratie.`;
-    $("wijkContent").textContent="Geen wijkgegevens beschikbaar.";
     if(charts.wijkChart){charts.wijkChart.destroy();delete charts.wijkChart;}
     return;
   }
@@ -1018,16 +973,41 @@ function updateWijkAnalysis(features){
   $("wijkNotice").textContent=`Wijkanalyse op basis van veld '${WIJK_NAAM_VELD}' in de bomenregistratie.`;
   const rows=Object.entries(groups).sort((a,b)=>b[1].total-a[1].total);
   if(!rows.length){
-    $("wijkContent").textContent="Geen bomen aan een wijk kunnen koppelen.";
+    $("wijkNotice").textContent="Geen bomen aan een wijk kunnen koppelen.";
     if(charts.wijkChart){charts.wijkChart.destroy();delete charts.wijkChart;}
     return;
   }
-  $("wijkContent").innerHTML=`<table><thead><tr><th>Wijk</th><th>Bomen</th><th>Soorten</th></tr></thead><tbody>${
-    rows.map(([n,g])=>`<tr><td>${safe(n)}</td><td>${formatNumber(g.total)}</td><td>${g.species.size}</td></tr>`).join("")
-  }</tbody></table>`;
-  createChart("wijkChart","bar",rows.slice(0,15).map(x=>x[0]),[{
-    label:"Aantal bomen",data:rows.slice(0,15).map(x=>x[1].total),backgroundColor:"#39875a"
-  }],{indexAxis:"y"});
+  const BAR_HEIGHT=36;
+  const chartHeight=Math.max(400,rows.length*BAR_HEIGHT);
+  $("wijkChartBox").style.height=chartHeight+"px";
+  const canvas=$("wijkChart");if(!canvas) return;
+  if(charts.wijkChart) charts.wijkChart.destroy();
+  const labels  =rows.map(x=>x[0]);
+  const totalen =rows.map(x=>x[1].total);
+  const soorten =rows.map(x=>x[1].species.size);
+  charts.wijkChart=new Chart(canvas,{
+    type:"bar",
+    data:{labels,datasets:[{label:"Aantal bomen",data:totalen,backgroundColor:"#39875a",soorten}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,indexAxis:"y",
+      layout:{padding:{right:160}},
+      scales:{
+        x:{display:true,title:{display:true,text:"Aantal bomen"},grace:"20%"},
+        y:{display:true,ticks:{font:{size:11}}}
+      },
+      plugins:{
+        legend:{display:false},
+        datalabels:{
+          display:true,anchor:"end",align:"end",color:"#23352b",font:{size:11},
+          formatter:(value,context)=>{
+            const s=context.dataset.soorten[context.dataIndex];
+            return `${formatNumber(value)} bomen · ${s} soorten`;
+          }
+        }
+      }
+    },
+    plugins:[ChartDataLabels]
+  });
 }
 
 /* =====================================================
@@ -1060,18 +1040,23 @@ document.querySelectorAll(".tabs button").forEach(btn=>{
     setTimeout(()=>{map.invalidateSize();Object.values(charts).forEach(c=>c.resize());},100);
   });
 });
-$("toggleLuchtfoto").addEventListener("change",e=>{e.target.checked?map.addLayer(luchtfotoLayer):map.removeLayer(luchtfotoLayer);});
-$("toggleWijken").addEventListener("change",e=>{e.target.checked?map.addLayer(wijkenLayer):map.removeLayer(wijkenLayer);});
-$("toggleGemeente").addEventListener("change",e=>{e.target.checked?map.addLayer(gemeenteLayer):map.removeLayer(gemeenteLayer);});
-$("applyFilters").addEventListener("click",applyFilters);
-$("wijkFilter").addEventListener("change",onWijkFilterChange);
-$("speciesFilter").addEventListener("change",applyFilters);
-$("specialFilter").addEventListener("change",applyFilters);
-$("search").addEventListener("input",applyFilters);
+$("toggleLuchtfoto").addEventListener("change",e=>{
+  e.target.checked?map.addLayer(luchtfotoLayer):map.removeLayer(luchtfotoLayer);
+});
+$("toggleWijken").addEventListener("change",e=>{
+  e.target.checked?map.addLayer(wijkenLayer):map.removeLayer(wijkenLayer);
+});
+$("toggleGemeente").addEventListener("change",e=>{
+  e.target.checked?map.addLayer(gemeenteLayer):map.removeLayer(gemeenteLayer);
+});
+$("applyFilters").addEventListener("click", applyFilters);
 $("clearFilters").addEventListener("click",()=>{
-  $("wijkFilter").value="";$("speciesFilter").value="";
-  $("specialFilter").value="";$("search").value="";
-  updateWijkStijlen("");applyFilters();
+  $("wijkFilter").value="";
+  $("speciesFilter").value="";
+  $("specialFilter").value="";
+  $("search").value="";
+  updateWijkStijlen("");
+  applyFilters();
 });
 $("refresh").addEventListener("click",async()=>{
   try{
@@ -1080,16 +1065,24 @@ $("refresh").addEventListener("click",async()=>{
     $("cacheInfo").textContent="Cache gewist";
     await loadWijken();
     await loadTrees(layerName,true);
-  } catch(err){status("Fout bij vernieuwen: "+err.message,"error");}
+  } catch(err){
+    setLoading(false);
+    status("Fout bij vernieuwen: "+err.message,"error");
+  }
 });
 $("download").addEventListener("click",downloadCSV);
 $("zoomCity").addEventListener("click",()=>{map._userMoved=false;map.setView(CITY_CENTER,12);});
 map.on("movestart",()=>{map._userMoved=true;});
+$("toggleDiversityChart").addEventListener("click",()=>{
+  diversityShowAll=!diversityShowAll;
+  updateDiversity(countsBySpecies(visibleFeatures));
+});
 
 /* =====================================================
    START
    ===================================================== */
 (async()=>{
+  setLoading(true);
   try{
     await getCacheDb();
     $("wfsAddress").textContent=WFS;
@@ -1101,6 +1094,7 @@ map.on("movestart",()=>{map._userMoved=true;});
     await wijkPromise;
   } catch(err){
     console.error(err);
+    setLoading(false);
     status("Kan de gemeentelijke WFS niet laden: "+err.message+". Controleer internetverbinding en CORS.","error");
   }
 })();
