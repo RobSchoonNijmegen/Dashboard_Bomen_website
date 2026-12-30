@@ -6,13 +6,13 @@
 <title>Bomen Nijmegen - Biodiversiteitsdashboard</title>
 
 <link rel="stylesheet"
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+href="https://unpkg.com">
 
 <link rel="stylesheet"
-href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+href="https://unpkg.com">
 
 <link rel="stylesheet"
-href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+href="https://unpkg.com">
 
 <style>
 :root {
@@ -277,7 +277,7 @@ footer {
 
 <header>
  <div class="header-row">
-  <div class="logo"></div>
+  <div class="logo">??</div>
   <div>
    <h1>Bomen Nijmegen</h1>
    <p>Ontdek de bomen, soortenrijkdom en biodiversiteit van onze stad.</p>
@@ -376,7 +376,6 @@ footer {
  </div>
 </section>
 
-
 <!-- SOORTEN -->
 <section class="view" id="soorten">
  <div class="panel">
@@ -473,125 +472,43 @@ footer {
    Nog geen aanvullende ecologische soortenlijst geladen.
   </div>
 
-  <div id="taxonomyResults"></div>
- </div>
-
- <div class="panel">
-  <h2>Soortendominantie</h2>
-  <div class="chart-box">
-   <canvas id="diversityChart"></canvas>
-  </div>
- </div>
-</section>
-
-<!-- WIJKEN -->
-<section class="view" id="wijk">
- <div class="panel">
-  <h2>Biodiversiteit per wijk</h2>
-
-  <div class="notice" id="wijkNotice">
-   De website zoekt automatisch naar een wijk- of buurtkenmerk
-   in de gemeentelijke boomgegevens.
-  </div>
-
-  <div id="wijkContent"></div>
-
-  <div class="chart-box">
-   <canvas id="wijkChart"></canvas>
-  </div>
- </div>
-</section>
-
-<!-- INFORMATIE -->
-<section class="view" id="informatie">
- <div class="panel">
-  <h2>Databron en verantwoording</h2>
-
-  <p>
-   <b>Primaire bron:</b>
-   Gemeente Nijmegen – Open Data, dataset Bomen.
-  </p>
-
-  <p>
-   <b>WFS-service:</b>
-  <class="small" id="wfsAddress">
-  </p>
-
-  <p>
-   <b>Kaartachtergrond:</b>
-   PDOK BRT Achtergrondkaart – Kadaster.
-  </p>
-
-  <p>
-   <b>Licentie gemeentelijke dataset:</b>
-   CC BY 4.0, controleer de bronvoorwaarden bij hergebruik.
-  </p>
-
-  <p>
-   <b>Laatste gegevensophaal:</b>
-   <span id="lastUpdate">–</span>
-  </p>
-
-  <p>
-   <b>Ingelezen WFS-laag:</b>
-   <span id="layerInfo">–</span>
-  </p>
-
-  <p>
-   <b>Aantal ingelezen records:</b>
-   <span id="recordInfo" class="small">–</span>
-  </p>
-
-  <p><b>Beschikbare velden:</b></p>
-  <div id="fieldInfo" class="small"></div>
-
-  <div class="notice">
-   De biodiversiteitsindicatoren zijn berekend op basis van
-   de ingelezen registratie. Ze zijn geen directe meting
-   van de volledige ecologische kwaliteit van de stad.
-  </div>
- </div>
-</section>
-
-</main>
-
-<footer>
- Gemeente Nijmegen – Open Data | Dataset Bomen |
- Kaartachtergrond © Kadaster / PDOK |
- Dashboard voor inwoners
-</footer>
+Wees voorzichtig met code.
+Soortendominantie
 
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
-<script>
+Biodiversiteit per wijk
+De website zoekt automatisch naar een wijk- of buurtkenmerk
+in de gemeentelijke boomgegevens.
+Databron en verantwoording
+Gemeente Nijmegen – Open Data, dataset Bomen.
+PDOK BRT Achtergrondkaart – Kadaster.
+CC BY 4.0, controleer de bronvoorwaarden bij hergebruik.
+Beschikbare velden:
+De biodiversiteitsindicatoren zijn berekend op basis van
+de ingelezen registratie. Ze zijn geen directe meting
+van de volledige ecologische kwaliteit van de stad.
+
+Gemeente Nijmegen – Open Data | Dataset Bomen |
+Kaartachtergrond © Kadaster / PDOK |
+Dashboard voor inwoners
 "use strict";
-
 /* =====================================================
-   CONFIGURATIE
+CONFIGURATIE
 ===================================================== */
 const WFS =
-'https://services.nijmegen.nl/geoservices/extern_BOR_Groen/ows';
-
+'nijmegen.nl';
 const WFS_WIJKEN =
-'https://nijmegen.nl';
-
+'nijmegen.nl';
 const WIJKEN_LAYER =
 'extern_GEO_Gebiedsindelingen:GEO_IND_WIJKEN';
-
-const CITY_CENTER = [51.8426,5.8547];
+const CITY_CENTER = [51.8426, 5.8547];
 const PAGE_SIZE = 5000;
-
 const VERIFIED_TAXONOMY = {};
-
 /* =====================================================
-   STATUS EN HULPFUNCTIES
+STATUS EN HULPFUNCTIES
 ===================================================== */
-
 const $ = id => document.getElementById(id);
-
 let allFeatures = [];
 let visibleFeatures = [];
 let fields = [];
@@ -600,1074 +517,804 @@ let layerName = '';
 let charts = {};
 let taxonomy = {...VERIFIED_TAXONOMY};
 let wijkLayersByName = {};
-
-function status(message,type='') {
- $('status').className='status '+type;
- $('status').textContent=message;
+function status(message, type='') {
+$('status').className = 'status ' + type;
+$('status').textContent = message;
 }
-
 function safe(value) {
- return String(value ?? '').replace(/[&<>"']/g,c=>({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
- }[c]));
+return String(value ?? '').replace(/[&<>"']/g, c => ({
+'&': '&',
+'<': '<',
+'>': '>',
+'"': '"',
+"'": '''
+}[c]));
 }
-
 function normalize(value) {
- return String(value ?? '').trim().toLowerCase();
+return String(value ?? '').trim().toLowerCase();
 }
-
-function findField(properties,terms) {
- const keys=Object.keys(properties || {});
- return keys.find(k =>
-  terms.some(term=>normalize(k).includes(term))
- );
+function findField(properties, terms) {
+const keys = Object.keys(properties || {});
+return keys.find(k =>
+terms.some(term => normalize(k).includes(term))
+);
 }
-
-function getValue(properties,terms) {
- const key=findField(properties,terms);
- return key ? properties[key] : null;
+function getValue(properties, terms) {
+const key = findField(properties, terms);
+return key ? properties[key] : null;
 }
-
 function isYes(value) {
- return /^(ja|yes|true|1|waar)$/i.test(
-  String(value ?? '').trim()
- );
+return /^(ja|yes|true|1|waar)$/i.test(
+String(value ?? '').trim()
+);
 }
-
 function endpoint(params, baseUrl = WFS) {
- return baseUrl+'?'+new URLSearchParams(params).toString();
+return baseUrl + '?' + new URLSearchParams(params).toString();
 }
-
 function speciesName(feature) {
- const p=feature.properties || {};
- return String(
-  speciesField ? p[speciesField] : 'Onbekend'
- ).trim() || 'Onbekend';
+const p = feature.properties || {};
+return String(
+speciesField ? p[speciesField] : 'Onbekend'
+).trim() || 'Onbekend';
 }
-
 function countsBySpecies(features) {
- const counts={};
-
- features.forEach(f=>{
-  const name=speciesName(f);
-  counts[name]=(counts[name]||0)+1;
- });
-
- return Object.entries(counts).sort((a,b)=>b[1]-a[1]);
-}
-
-function formatNumber(number) {
- return Number(number).toLocaleString('nl-NL');
-}
-
-/* =====================================================
-   KAART EN PDOK
-===================================================== */
-
-const map=L.map('map').setView(CITY_CENTER,12);
-
-L.tileLayer(
- 'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png',
- {
-  minZoom:6,
-  maxZoom:19,
-  attribution:
-   '© Kadaster / PDOK – BRT Achtergrondkaart'
- }
-).addTo(map);
-
-const clusters=L.markerClusterGroup({
- chunkedLoading:true,
- chunkInterval:200,
- chunkDelay:30,
- maxClusterRadius:45,
- disableClusteringAtZoom:18,
- spiderfyOnMaxZoom:true
+const counts = {};
+features.forEach(f => {
+const name = speciesName(f);
+counts[name] = (counts[name] || 0) + 1;
 });
-
-// Pane zodat wijkgrenzen altijd onder de bomen-markers liggen
+return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+}
+function formatNumber(number) {
+return Number(number).toLocaleString('nl-NL');
+}
+/* =====================================================
+KAART EN PDOK
+===================================================== */
+const map = L.map('map').setView(CITY_CENTER, 12);
+L.tileLayer(
+'pdok.nl{z}/{x}/{y}.png',
+{
+minZoom: 6,
+maxZoom: 19,
+attribution: '© Kadaster / PDOK – BRT Achtergrondkaart'
+}
+).addTo(map);
+const clusters = L.markerClusterGroup({
+chunkedLoading: true,
+chunkInterval: 200,
+chunkDelay: 30,
+maxClusterRadius: 45,
+disableClusteringAtZoom: 18,
+spiderfyOnMaxZoom: true
+});
 map.createPane('wijkenPane');
 map.getPane('wijkenPane').style.zIndex = 350;
-
 const wijkenLayer = L.geoJSON(null, {
- pane: 'wijkenPane',
- style: {
-  color: '#174b36',
-  weight: 2,
-  opacity: 0.85,
-  fillColor: '#9bc77c',
-  fillOpacity: 0.12
- },
- onEachFeature: (feature, layer) => {
-  const p = feature.properties || {};
-  const naam = getValue(p, ['wijknaam', 'wijk_oms', 'naam', 'omschrijving']) || 'Wijk in Nijmegen';
-
-  const rows = Object.entries(p).map(([key, val]) =>
-   '<tr><td>' + safe(key) + '</td><td>' + safe(val) + '</td></tr>'
-  ).join('');
-
-  layer.bindPopup('<b>' + safe(naam) + '</b><table>' + rows + '</table>');
-  layer.bindTooltip(safe(naam), { sticky: true });
-
-  layer.on({
-   mouseover: e => e.target.setStyle({ weight: 3, fillOpacity: 0.28 }),
-   mouseout: e => wijkenLayer.resetStyle(e.target)
-  });
- }
+pane: 'wijkenPane',
+style: {
+color: '#174b36',
+weight: 2,
+opacity: 0.85,
+fillColor: '#9bc77c',
+fillOpacity: 0.12
+},
+onEachFeature: (feature, layer) => {
+const p = feature.properties || {};
+const naam = getValue(p, ['wijknaam', 'wijk_oms', 'naam', 'omschrijving']) || 'Wijk in Nijmegen';
+const rows = Object.entries(p).map(([key, val]) =>
+'' + safe(key) + '' + safe(val) + ''
+).join('');
+layer.bindPopup('' + safe(naam) + '' + rows + '');
+layer.bindTooltip(safe(naam), { sticky: true });
+layer.on({
+mouseover: e => e.target.setStyle({ weight: 3, fillOpacity: 0.28 }),
+mouseout: e => wijkenLayer.resetStyle(e.target)
+});
+}
 }).addTo(map);
-
-
-
 map.addLayer(clusters);
-
 L.control.layers(null, {
- 'Wijkgrenzen Nijmegen': wijkenLayer,
- 'Bomen': clusters
+'Wijkgrenzen Nijmegen': wijkenLayer,
+'Bomen': clusters
 }, { collapsed: false }).addTo(map);
-
 function convertCoordsRecursive(coords) {
- if (typeof coords[0] === 'number') {
-  const [x, y] = coords;
-  if (x > 1000 && y > 1000) {
-   const [lat, lon] = rdToWgs84(x, y);
-   return [lon, lat];
-  }
-  return coords;
- }
- return coords.map(convertCoordsRecursive);
+if (typeof coords[0] === 'number') {
+const [x, y] = coords;
+if (x > 1000 && y > 1000) {
+const [lat, lon] = rdToWgs84(x, y);
+return [lon, lat];
 }
-
+return coords;
+}
+return coords.map(convertCoordsRecursive);
+}
 async function loadWijken() {
- try {
-  const url = endpoint({
-   service: 'WFS',
-   version: '2.0.0',
-   request: 'GetFeature',
-   typeNames: WIJKEN_LAYER,
-   outputFormat: 'application/json',
-   srsName: 'EPSG:4326'
-  }, WFS_WIJKEN);
-
-  const response = await fetch(url);
-  if (!response.ok) return;
-
-  const data = await response.json();
-  if (!Array.isArray(data.features)) return;
-
-  data.features.forEach(f => {
-   if (f.geometry && f.geometry.coordinates) {
-    f.geometry.coordinates = convertCoordsRecursive(f.geometry.coordinates);
-   }
-  });
-
-  wijkenLayer.clearLayers();
-  wijkenLayer.addData(data);
-
-  wijkLayersByName = {};
-  wijkenLayer.eachLayer(layer => {
-   const p = layer.feature?.properties || {};
-   const naam = String(getValue(p, ['wijknaam', 'wijk_oms', 'naam', 'omschrijving']) || '').trim();
-   if (naam) wijkLayersByName[naam] = layer;
-  });
-
-  const select = $('wijkFilter');
-  const current = select.value;
-  select.innerHTML = '<option value="">Alle wijken</option>';
-
-  Object.keys(wijkLayersByName)
-   .sort((a, b) => a.localeCompare(b, 'nl'))
-   .forEach(naam => {
-    const opt = document.createElement('option');
-    opt.value = naam;
-    opt.textContent = naam;
-    select.appendChild(opt);
-   });
-
-  if (wijkLayersByName[current]) select.value = current;
- } catch (e) {
-  console.warn('Wijkgrenzen konden niet worden geladen:', e);
- }
+try {
+const url = endpoint({
+service: 'WFS',
+version: '2.0.0',
+request: 'GetFeature',
+typeNames: WIJKEN_LAYER,
+outputFormat: 'application/json',
+srsName: 'EPSG:4326'
+}, WFS_WIJKEN);
+const response = await fetch(url);
+if (!response.ok) return;
+const data = await response.json();
+if (!Array.isArray(data.features)) return;
+data.features.forEach(f => {
+if (f.geometry && f.geometry.coordinates) {
+f.geometry.coordinates = convertCoordsRecursive(f.geometry.coordinates);
 }
-
+});
+wijkenLayer.clearLayers();
+wijkenLayer.addData(data);
+wijkLayersByName = {};
+wijkenLayer.eachLayer(layer => {
+const p = layer.feature?.properties || {};
+const naam = String(getValue(p, ['wijknaam', 'wijk_oms', 'naam', 'omschrijving']) || '').trim();
+if (naam) wijkLayersByName[naam] = layer;
+});
+const select = $('wijkFilter');
+const current = select.value;
+select.innerHTML = 'Alle wijken';
+Object.keys(wijkLayersByName)
+.sort((a, b) => a.localeCompare(b, 'nl'))
+.forEach(naam => {
+const opt = document.createElement('option');
+opt.value = naam;
+opt.textContent = naam;
+select.appendChild(opt);
+});
+if (wijkLayersByName[current]) select.value = current;
+} catch (e) {
+console.warn('Wijkgrenzen konden niet worden geladen:', e);
+}
+}
 function markerColor(feature) {
- const p=feature.properties || {};
-
- if(isYes(getValue(p,['monumentaal']))) {
-  return '#d18b29';
- }
-
- if(isYes(getValue(p,['waardevol']))) {
-  return '#7253a6';
- }
-
- return '#27834b';
+const p = feature.properties || {};
+if (isYes(getValue(p, ['monumentaal']))) {
+return '#d18b29';
 }
-
+if (isYes(getValue(p, ['waardevol']))) {
+return '#7253a6';
+}
+return '#27834b';
+}
 function popupContent(feature) {
- const p=feature.properties || {};
-
- const rows=Object.entries(p).map(([key,val])=>
-  '<tr><td>'+safe(key)+'</td><td>'+
-  safe(val)+'</td></tr>'
- ).join('');
-
- return '<b>Boom in Nijmegen</b><table>'+
- rows+'</table>';
+const p = feature.properties || {};
+const rows = Object.entries(p).map(([key, val]) =>
+'' + safe(key) + '' +
+safe(val) + ''
+).join('');
+return 'Boom in Nijmegen' +
+rows + '';
 }
-
 function extractLatLon(geometry) {
- if (!geometry || !geometry.coordinates) return null;
-
- let coords = geometry.coordinates;
-
- while (Array.isArray(coords[0])) {
-  coords = coords[0];
- }
-
- let [x, y] = coords;
- if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-
- if (x > 1000 && y > 1000) {
-  return rdToWgs84(x, y);
- }
-
- if (x > 50 && x < 54 && y > 3 && y < 8) {
-  return [x, y];
- }
-
- return [y, x];
+if (!geometry || !geometry.coordinates) return null;
+let coords = geometry.coordinates;
+while (Array.isArray(coords[0])) {
+coords = coords[0];
 }
-
+let [x, y] = coords;
+if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+if (x > 1000 && y > 1000) {
+return rdToWgs84(x, y);
+}
+if (x > 50 && x < 54 && y > 3 && y < 8) {
+return [x, y];
+}
+return [y, x];
+}
 function rdToWgs84(x, y) {
- const dX = (x - 155000) * 1e-5;
- const dY = (y - 463000) * 1e-5;
-
- const lat = 52.15517440 +
-  (3235.65389 * dY - 32.58297 * dX * dX - 0.24750 * dY * dY -
-   0.84978 * dX * dX * dY - 0.06550 * dY * dY * dY - 0.01709 * dX * dX * dY * dY) / 3600;
-
- const lon = 5.38720621 +
-  (5260.52916 * dX + 105.94684 * dX * dY + 2.45656 * dX * dY * dY -
-   0.81885 * dX * dX * dX + 0.05594 * dX * dY * dY * dY - 0.05607 * dX * dX * dX * dY) / 3600;
-
- return [lat, lon];
+const dX = (x - 155000) * 1e-5;
+const dY = (y - 463000) * 1e-5;
+const lat = 52.15517440 +
+(3235.65389 * dY - 32.58297 * dX * dX - 0.24750 * dY * dY -
+0.84978 * dX * dX * dY - 0.06550 * dY * dY * dY - 0.01709 * dX * dX * dY * dY) / 3600;
+const lon = 5.38720621 +
+(5260.52916 * dX + 105.94684 * dX * dY + 2.45656 * dX * dY * dY -
+0.81885 * dX * dX * dX + 0.05594 * dX * dY * dY * dY - 0.05607 * dX * dX * dX * dY) / 3600;
+return [lat, lon];
 }
-
 function drawMap(features) {
- clusters.clearLayers();
- const markers = [];
-
- features.forEach(feature => {
-  const latLon = extractLatLon(feature.geometry);
-  if (!latLon) return;
-
-  const [lat, lon] = latLon;
-  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return;
-
-  const marker = L.circleMarker([lat, lon], {
-   radius: 5,
-   color: '#ffffff',
-   weight: 1,
-   fillColor: markerColor(feature),
-   fillOpacity: 0.9
-  });
-
-  marker.bindPopup(popupContent(feature));
-  markers.push(marker);
- });
-
- clusters.addLayers(markers);
-
- if (markers.length && !map._userMoved) {
-  const bounds = clusters.getBounds();
-  if (bounds.isValid()) {
-   map.fitBounds(bounds, { padding:[30, 30], maxZoom: 14 });
-  }
- }
+clusters.clearLayers();
+const markers = [];
+features.forEach(feature => {
+const latLon = extractLatLon(feature.geometry);
+if (!latLon) return;
+const [lat, lon] = latLon;
+if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return;
+const marker = L.circleMarker([lat, lon], {
+radius: 5,
+color: '#ffffff',
+weight: 1,
+fillColor: markerColor(feature),
+fillOpacity: 0.9
+});
+marker.bindPopup(popupContent(feature));
+markers.push(marker);
+});
+clusters.addLayers(markers);
+if (markers.length && !map._userMoved) {
+const bounds = clusters.getBounds();
+if (bounds.isValid()) {
+map.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+}
+}
 }
 /* =====================================================
-   WFS CAPABILITIES
+WFS CAPABILITIES
 ===================================================== */
-
 async function loadCapabilities() {
- const response=await fetch(endpoint({
-  service:'WFS',
-  version:'2.0.0',
-  request:'GetCapabilities'
- }));
-
- if(!response.ok) {
-  throw Error(
-   'GetCapabilities mislukt: HTTP '+response.status
-  );
- }
-
- const xml=new DOMParser().parseFromString(
-  await response.text(),
-  'text/xml'
- );
-
- if(xml.querySelector('parsererror')) {
-  throw Error('WFS-capabilities konden niet worden gelezen');
- }
-
- const names=[
-  ...xml.getElementsByTagNameNS('*','FeatureType')
- ].map(node=>{
-  const name=node.getElementsByTagNameNS('*','Name')[0];
-  return name?.textContent?.trim();
- }).filter(Boolean);
-
- if(!names.length) {
-  throw Error('Geen WFS-lagen gevonden');
- }
-
- const select=$('layer');
- select.innerHTML='';
-
- names.forEach(name=>{
-  const option=document.createElement('option');
-  option.value=name;
-  option.textContent=name;
-  select.appendChild(option);
- });
-
- const preferred=
-  names.find(n=>/GRN_BOMEN/i.test(n)) ||
-  names.find(n=>/BOMEN/i.test(n)) ||
-  names.find(n=>/BOOM/i.test(n)) ||
-  names[0];
-
- select.value=preferred;
-
- return preferred;
-}
-
-/* =====================================================
-   WFS DATA EN PAGINERING
-===================================================== */
-
-async function getPage(layer,startIndex) {
- const response=await fetch(endpoint({
-  service:'WFS',
-  version:'2.0.0',
-  request:'GetFeature',
-  typeNames:layer,
-  outputFormat:'application/json',
-  srsName:'EPSG:4326',
-  count:String(PAGE_SIZE),
-  startIndex:String(startIndex)
- }));
-
- if(!response.ok) {
-  throw Error(
-   'WFS-data niet beschikbaar: HTTP '+response.status
-  );
- }
-
- const data=await response.json();
-
- if(!Array.isArray(data.features)) {
-  throw Error(
-   'De WFS leverde geen GeoJSON-features op'
-  );
- }
-
- return data;
-}
-
-async function loadTrees(layer) {
- layerName=layer;
- allFeatures=[];
- clusters.clearLayers();
-
- status('Verbinden met de gemeentelijke WFS...');
-
- let startIndex=0;
- let pageCount=0;
- let firstPage=true;
-
- while(true) {
-  pageCount++;
-
-  if(pageCount>200) {
-   throw Error(
-    'Veiligheidslimiet bereikt: controleer paginering.'
-   );
-  }
-
-  status(
-   'Boomgegevens ophalen... '+
-   formatNumber(allFeatures.length)+
-   ' bomen verwerkt.'
-  );
-
-  const data=await getPage(layer,startIndex);
-  const page=data.features;
-
-  if(firstPage) {
-   if(!page.length) {
-    throw Error('Geen bomen gevonden');
-   }
-
-   fields=Object.keys(page[0].properties || {});
-
-   speciesField=findField(
-    page[0].properties,
-    ['boomsoort','soortnaam','soort','species']
-   );
-   
-   firstPage=false;
-  }
-
-  if(!page.length) break;
-
-  allFeatures.push(...page);
-  startIndex+=page.length;
-
-  if(page.length<PAGE_SIZE) break;
- }
-
- if(!allFeatures.length) {
-  throw Error('Geen bomen ontvangen');
- }
-
- $('lastUpdate').textContent=
-  new Date().toLocaleString('nl-NL');
-
- $('layerInfo').textContent=layer;
- $('recordInfo').textContent=
-  formatNumber(allFeatures.length);
-
- $('fieldInfo').textContent=fields.join(', ');
- $('wfsAddress').textContent=WFS;
-
-function applyFilters() {
- const selectedWijk=$('wijkFilter').value;
- const selected=$('speciesFilter').value;
- const special=$('specialFilter').value;
- const search=normalize($('search').value);
-
- visibleFeatures=allFeatures.filter(f=>{
-  const p=f.properties || {};
-  const name=speciesName(f);
-
-  if(selectedWijk) {
-   const boomWijk=String(getValue(p,['wijknaam','wijk']) || '').trim();
-   if(normalize(boomWijk)!==normalize(selectedWijk)) return false;
-  }
-
-  if(selected && name!==selected) return false;
-
-  if(search && !normalize(name).includes(search)) {
-   return false;
-  }
-
-  if(special==='valuable' &&
-   !isYes(getValue(p,['waardevol']))) {
-   return false;
-  }
-
-  if(special==='monumental' &&
-   !isYes(getValue(p,['monumentaal']))) {
-   return false;
-  }
-
-  return true;
- });
-
- if(selectedWijk && wijkLayersByName[selectedWijk]) {
-  map._userMoved=true;
-  map.fitBounds(wijkLayersByName[selectedWijk].getBounds(),{padding:[30,30]});
- }
-
- drawMap(visibleFeatures);
- updateDashboard(visibleFeatures);
-}
-
- status(
-  formatNumber(allFeatures.length)+
-  ' WFS-records ontvangen. Controleer bij de bron '+
-  'of de volledige dataset is opgehaald.',
-  'success'
- );
-}
-
-/* =====================================================
-   FILTERS
-===================================================== */
-
-function applyFilters() {
- const selected=$('speciesFilter').value;
- const special=$('specialFilter').value;
- const search=normalize($('search').value);
-
- visibleFeatures=allFeatures.filter(f=>{
-  const p=f.properties || {};
-  const name=speciesName(f);
-
-  if(selected && name!==selected) return false;
-
-  if(search && !normalize(name).includes(search)) {
-   return false;
-  }
-
-  if(special==='valuable' &&
-   !isYes(getValue(p,['waardevol']))) {
-   return false;
-  }
-
-  if(special==='monumental' &&
-   !isYes(getValue(p,['monumentaal']))) {
-   return false;
-  }
-
-  return true;
- });
-
- drawMap(visibleFeatures);
- updateDashboard(visibleFeatures);
-}
-</script>
-
-
-<script>
-/* =====================================================
-   DASHBOARD KPI'S
-===================================================== */
-
-function updateDashboard(features) {
- const counts=countsBySpecies(features);
- const allCounts=countsBySpecies(allFeatures);
-
- const known=counts.filter(x=>x[0]!=='Onbekend');
- const total=features.length;
-
- let valuable=0;
- let monumental=0;
-
- features.forEach(f=>{
-  const p=f.properties || {};
-
-  if(isYes(getValue(p,['waardevol']))) valuable++;
-  if(isYes(getValue(p,['monumentaal']))) monumental++;
- });
-
- $('total').textContent=formatNumber(total);
- $('speciesCount').textContent=formatNumber(known.length);
- $('valuable').textContent=formatNumber(valuable);
- $('monumental').textContent=formatNumber(monumental);
-
- updateSpeciesFilter(allCounts);
- updateSpeciesList(counts);
- updateSpeciesCharts(counts, total);
- updateDiversity(counts, total);
- updateTaxonomy(counts);
- updateWijken(features);
-}
-
-function updateSpeciesFilter(counts) {
- const select=$('speciesFilter');
- const previous=select.value;
-
- select.innerHTML=
-  '<option value="">Alle boomsoorten</option>';
-
- counts.forEach(([name])=>{
-  if(name==='Onbekend') return;
-
-  const option=document.createElement('option');
-  option.value=name;
-  option.textContent=name;
-  select.appendChild(option);
- });
-
- if([...select.options].some(o=>o.value===previous)) {
-  select.value=previous;
- }
-}
-
-function updateSpeciesList(counts) {
- if(!counts.length) {
-  $('speciesList').innerHTML='<p class="small">Geen bomen gevonden voor dit filter.</p>';
-  return;
- }
-
- $('speciesList').innerHTML=
-  counts.slice(0,20).map(([name,count])=>
-   '<div class="species"><span>'+
-   safe(name)+'</span><b>'+
-   formatNumber(count)+'</b></div>'
-  ).join('');
-}
-
-/* =====================================================
-   GRAFIEKEN
-===================================================== */
-
-function createChart(id,type,labels,datasets,options={}) {
- if(charts[id]) charts[id].destroy();
-
- const ctx=$(id);
- if(!ctx) return;
-
- charts[id]=new Chart(ctx,{
-  type:type,
-  data:{
-   labels:labels,
-   datasets:datasets
-  },
-  options:{
-   responsive:true,
-   maintainAspectRatio:false,
-   plugins:{
-    legend:{display:type==='doughnut'}
-   },
-   ...options
-  }
- });
-}
-
-function updateSpeciesCharts(counts, total) {
- const top=counts
-  .filter(x=>x[0]!=='Onbekend')
-  .slice(0,10);
-
- createChart(
-  'speciesChart',
-  'doughnut',
-  top.map(x=>x[0]),
-  [{
-   data:top.map(x=>x[1]),
-   backgroundColor:[
-    '#174b36','#39875a','#8dbb75','#d3a54c',
-    '#6799a0','#8c76aa','#b4a1c6','#a5bd8a',
-    '#c28e66','#71917e'
-   ]
-  }]
- );
-
- createChart(
-  'topChart',
-  'bar',
-  top.map(x=>x[0]),
-  [{
-   label:'Aantal bomen',
-   data:top.map(x=>x[1]),
-   backgroundColor:'#39875a'
-  }],
-  {indexAxis:'y'}
- );
-
- $('speciesTable').innerHTML=
-  '<table><thead><tr>'+
-  '<th>Boomsoort</th>'+
-  '<th>Aantal</th>'+
-  '<th>Aandeel</th>'+
-  '</tr></thead><tbody>'+
-  counts.map(([name,count])=>
-   '<tr><td>'+safe(name)+'</td><td>'+
-   formatNumber(count)+'</td><td>'+
-   (total?
-    (100*count/total).toFixed(2):0)+
-   '%</td></tr>'
-  ).join('')+
-  '</tbody></table>';
-}
-
-/* =====================================================
-   BIODIVERSITEITSINDICATOREN
-===================================================== */
-
-function updateDiversity(counts,total) {
- const valid=counts.filter(x=>x[0]!=='Onbekend');
- const sum=valid.reduce((s,x)=>s+x[1],0);
-
- if(!sum || valid.length===0) {
-  $('shannon').textContent='–';
-  $('simpson').textContent='–';
-  $('evenness').textContent='–';
-  $('dominance').textContent='–';
-  if(charts.diversityChart) charts.diversityChart.destroy();
-  return;
- }
-
- const proportions=valid.map(x=>x[1]/sum);
-
- const shannon=-proportions.reduce((s,p)=>
-  s+(p>0?p*Math.log(p):0),0
- );
-
- const simpson=1-proportions.reduce(
-  (s,p)=>s+p*p,0
- );
-
- const evenness=valid.length>1?
-  shannon/Math.log(valid.length):0;
-
- const dominance=valid[0][1]/sum*100;
-
- $('shannon').textContent=shannon.toFixed(3);
- $('simpson').textContent=simpson.toFixed(3);
- $('evenness').textContent=evenness.toFixed(3);
- $('dominance').textContent=
-  dominance.toFixed(1)+'%';
-
- createChart(
-  'diversityChart',
-  'bar',
-  valid.slice(0,15).map(x=>x[0]),
-  [{
-   label:'Aandeel (%)',
-   data:valid.slice(0,15).map(x=>100*x[1]/sum),
-   backgroundColor:'#39875a'
-  }],
-  {indexAxis:'y'}
- );
-}
-
-/* =====================================================
-   ECOLOGISCHE CLASSIFICATIE
-===================================================== */
-
-function updateTaxonomy(counts) {
- let native=0;
- let foreign=0;
- let invasive=0;
- let unknown=0;
-
- counts.forEach(([name,count])=>{
-  const item=taxonomy[normalize(name)];
-
-  if(!item) {
-   unknown+=count;
-   return;
-  }
-
-  if(item.classificatie==='inheems') {
-   native+=count;
-  } else if(item.classificatie==='uitheems') {
-   foreign+=count;
-  } else {
-   unknown+=count;
-  }
-
-  if(item.invasief===true) {
-   invasive+=count;
-  }
- });
-
- $('taxonomyResults').innerHTML=
-  '<div class="cards" style="grid-template-columns:repeat(2,1fr)">'+
-
-  '<div class="metric"><strong>'+
-  formatNumber(native)+
-  '</strong>Inheemse bomen</div>'+
-
-  '<div class="metric"><strong>'+
-  formatNumber(foreign)+
-  '</strong>Uitheemse bomen</div>'+
-
-  '<div class="metric"><strong>'+
-  formatNumber(invasive)+
-  '</strong>Geregistreerde invasieve bomen</div>'+
-
-  '<div class="metric"><strong>'+
-  formatNumber(unknown)+
-  '</strong>Nog niet geclassificeerd</div>'+
-
-  '</div>'+
-  '<p class="small">'+
-  formatNumber(native+foreign)+
-  ' bomen met een bekende herkomstclassificatie.</p>';
-}
-
-$('taxonomyFile').addEventListener('change',async event=>{
- const file=event.target.files[0];
-
- if(!file) return;
-
- try {
-  const text=await file.text();
-
-  const lines=text
-   .replace(/^\uFEFF/,'')
-   .split(/\r?\n/);
-
-  const delimiter=lines[0].includes(';')?';':',';
-
-  const headers=lines[0].split(delimiter).map(normalize);
-
-  const idx={
-   species:headers.indexOf('soort'),
-   classification:headers.indexOf('classificatie'),
-   invasive:headers.indexOf('invasief')
-  };
-
-  if(Object.values(idx).some(i=>i<0)) {
-   throw Error(
-    'CSV moet kolommen soort, classificatie en invasief bevatten.'
-   );
-  }
-
-  taxonomy={};
-
-  lines.slice(1).forEach(line=>{
-   if(!line.trim()) return;
-
-   const cols=line.split(delimiter).map(x=>x.trim());
-
-   const classification=normalize(
-    cols[idx.classification]
-   );
-
-   if(!['inheems','uitheems'].includes(classification)) {
-    return;
-   }
-
-   taxonomy[normalize(cols[idx.species])]={
-    classificatie:classification,
-    invasief:/^(ja|true|1)$/i.test(
-     cols[idx.invasive] || ''
-    )
-   };
-  });
-
-  $('taxonomyStatus').textContent=
-   Object.keys(taxonomy).length+
-   ' soorten ingelezen uit de aanvullende soortenlijst.';
-
-  updateTaxonomy(countsBySpecies(visibleFeatures));
-
- } catch(error) {
-  $('taxonomyStatus').textContent=
-   'Fout: '+error.message;
- }
-});
-
-/* =====================================================
-   WIJKANALYSE
-===================================================== */
-
-function updateWijken(features) {
- const wijkField = 'WIJKNAAM'; 
-
- if(!wijkField) {
-  $('wijkNotice').textContent=
-   'Geen herkenbaar wijk- of buurtveld gevonden in de ingelezen WFS-laag. '+
-   'De wijkanalyse wordt pas beschikbaar na koppeling van een officiële '+
-   'wijkgrenzenlaag en ruimtelijke koppeling van de bomen.';
-
-  $('wijkContent').innerHTML=
-   '<p class="small">De bomen worden niet op basis van aannames aan wijken toegewezen.</p>';
-
-  if(charts.wijkChart) {
-   charts.wijkChart.destroy();
-  }
-
-  return;
- }
-
- const groups={};
-
- features.forEach(f=>{
-  const name=f.properties?.[wijkField] || 'Onbekend';
-
-  if(!groups[name]) {
-   groups[name]={
-    total:0,
-    species:new Set()
-   };
-  }
-
-  groups[name].total++;
-  groups[name].species.add(speciesName(f));
- });
-
- const rows=Object.entries(groups).sort(
-  (a,b)=>b[1].total-a[1].total
- );
-
- $('wijkNotice').textContent=
-  'Wijkanalyse op basis van veld: '+wijkField;
-
- $('wijkContent').innerHTML=
-  '<table><thead><tr>'+
-  '<th>Wijk/buurt</th>'+
-  '<th>Bomen</th>'+
-  '<th>Soorten</th>'+
-  '</tr></thead><tbody>'+
-
-  rows.map(([name,g])=>
-   '<tr><td>'+safe(name)+'</td><td>'+
-   formatNumber(g.total)+'</td><td>'+
-   g.species.size+'</td></tr>'
-  ).join('')+
-
-  '</tbody></table>';
-
- createChart(
-  'wijkChart',
-  'bar',
-  rows.slice(0,15).map(x=>x[0]),
-  [{
-   label:'Aantal bomen',
-   data:rows.slice(0,15).map(x=>x[1].total),
-   backgroundColor:'#39875a'
-  }],
-  {indexAxis:'y'}
- );
-}
-
-/* =====================================================
-   CSV EXPORT
-===================================================== */
-
-function downloadCSV() {
- if(!visibleFeatures.length) {
-  alert('Er zijn geen boomgegevens om te exporteren.');
-  return;
- }
-
- const headers=fields;
-
- const lines=[
-  headers.map(csvCell).join(';')
- ];
-
- visibleFeatures.forEach(feature=>{
-  const p=feature.properties || {};
-
-  lines.push(
-   headers.map(h=>csvCell(p[h])).join(';')
-  );
- });
-
- const blob=new Blob(
-  ['\uFEFF'+lines.join('\r\n')],
-  {type:'text/csv;charset=utf-8'}
- );
-
- const url=URL.createObjectURL(blob);
-
- const a=document.createElement('a');
- a.href=url;
- a.download='bomen-nijmegen.csv';
- a.click();
-
- URL.revokeObjectURL(url);
-}
-
-function csvCell(value) {
- return '"'+String(value ?? '').replace(/"/g,'""')+'"';
-}
-
-/* =====================================================
-   NAVIGATIE EN BEDIENING
-===================================================== */
-
-document.querySelectorAll('.tabs button').forEach(button=>{
- button.addEventListener('click',()=>{
-  document.querySelectorAll('.tabs button').forEach(b=>
-   b.classList.remove('active')
-  );
-
-  document.querySelectorAll('.view').forEach(v=>
-   v.classList.remove('active')
-  );
-
-  button.classList.add('active');
-
-  $(button.dataset.view).classList.add('active');
-
-  setTimeout(()=>{
-   map.invalidateSize();
-  },100);
- });
-});
-
-$('applyFilters').addEventListener('click',applyFilters);
-$('speciesFilter').addEventListener('change',applyFilters);
-$('specialFilter').addEventListener('change',applyFilters);
-$('wijkFilter').addEventListener('change',applyFilters);
-$('speciesFilter').addEventListener('change',applyFilters);
-$('specialFilter').addEventListener('change',applyFilters);
-$('search').addEventListener('input',applyFilters);
-
-$('clearFilters').addEventListener('click',()=>{
- $('wijkFilter').value='';
- $('speciesFilter').value='';
- $('specialFilter').value='';
- $('search').value='';
- map.setView(CITY_CENTER,12);
-
- applyFilters();
-});
-$('search').addEventListener('input',applyFilters);
-
-$('clearFilters').addEventListener('click',()=>{
- $('speciesFilter').value='';
- $('specialFilter').value='';
- $('search').value='';
-
- applyFilters();
-});
-
-$('refresh').addEventListener('click',()=>{
- loadWijken();
- loadTrees($('layer').value).catch(e=>
-  status('Fout bij ophalen: '+e.message,'error')
- );
-});
-
-$('layer').addEventListener('change',()=>{
- loadTrees($('layer').value).catch(e=>
-  status('Fout bij ophalen: '+e.message,'error')
- );
-});
-
-$('download').addEventListener(
- 'click',downloadCSV
+const response = await fetch(endpoint({
+service: 'WFS',
+version: '2.0.0',
+request: 'GetCapabilities'
+}));
+if (!response.ok) {
+throw Error(
+'GetCapabilities mislukt: HTTP ' + response.status
 );
-
-$('zoomCity').addEventListener('click',()=>{
- map.setView(CITY_CENTER,12);
+}
+const xml = new DOMParser().parseFromString(
+await response.text(),
+'text/xml'
+);
+if (xml.querySelector('parsererror')) {
+throw Error('WFS-capabilities konden niet worden gelezen');
+}
+const names = [
+...xml.getElementsByTagNameNS('', 'FeatureType')
+].map(node => {
+const name = node.getElementsByTagNameNS('', 'Name')[0];
+return name?.textContent?.trim();
+}).filter(Boolean);
+if (!names.length) {
+throw Error('Geen WFS-lagen gevonden');
+}
+const select = $('layer');
+select.innerHTML = '';
+names.forEach(name => {
+const option = document.createElement('option');
+option.value = name;
+option.textContent = name;
+select.appendChild(option);
 });
-
-map.on('movestart',()=>{
- map._userMoved=true;
-});
-
+const preferred =
+names.find(n => /GRN_BOMEN/i.test(n)) ||
+names.find(n => /BOMEN/i.test(n)) ||
+names.find(n => /BOOM/i.test(n)) ||
+names[0];
+select.value = preferred;
+return preferred;
+}
 /* =====================================================
-   START VAN HET DASHBOARD
+WFS DATA EN PAGINERING
 ===================================================== */
-
-(async()=>{
- try {
-  status('WFS-service controleren...');
-
-  loadWijken();
-  const layer=await loadCapabilities();
-
-  await loadTrees(layer);
-
- } catch(error) {
-  console.error(error);
-
-  status(
-   'Kan de gemeentelijke WFS niet volledig laden: '+
-   error.message+
-   '. Controleer internetverbinding, CORS en WFS-beschikbaarheid.',
-   'error'
-  );
- }
+async function getPage(layer, startIndex) {
+const response = await fetch(endpoint({
+service: 'WFS',
+version: '2.0.0',
+request: 'GetFeature',
+typeNames: layer,
+outputFormat: 'application/json',
+srsName: 'EPSG:4326',
+count: String(PAGE_SIZE),
+startIndex: String(startIndex)
+}));
+if (!response.ok) {
+throw Error(
+'WFS-data niet beschikbaar: HTTP ' + response.status
+);
+}
+const data = await response.json();
+if (!Array.isArray(data.features)) {
+throw Error(
+'De WFS leverde geen GeoJSON-features op'
+);
+}
+return data;
+}
+async function loadTrees(layer) {
+layerName = layer;
+allFeatures = [];
+clusters.clearLayers();
+status('Verbinden met de gemeentelijke WFS...');
+let startIndex = 0;
+let pageCount = 0;
+let firstPage = true;
+while (true) {
+pageCount++;
+if (pageCount > 200) {
+throw Error(
+'Veiligheidslimiet bereikt: controleer paginering.'
+);
+}
+status(
+'Boomgegevens ophalen... ' +
+formatNumber(allFeatures.length) +
+' bomen verwerkt.'
+);
+const data = await getPage(layer, startIndex);
+const page = data.features;
+if (firstPage) {
+if (!page.length) {
+throw Error('Geen bomen gevonden');
+}
+fields = Object.keys(page[0].properties || {});
+speciesField = findField(
+page[0].properties,
+['boomsoort', 'soortnaam', 'soort', 'species']
+);
+firstPage = false;
+}
+if (!page.length) break;
+allFeatures.push(...page);
+startIndex += page.length;
+if (page.length < PAGE_SIZE) break;
+}
+if (!allFeatures.length) {
+throw Error('Geen bomen ontvangen');
+}
+$('lastUpdate').textContent =
+new Date().toLocaleString('nl-NL');
+$('layerInfo').textContent = layer;
+$('recordInfo').textContent =
+formatNumber(allFeatures.length);
+$('fieldInfo').textContent = fields.join(', ');
+$('wfsAddress').textContent = WFS;
+status(
+formatNumber(allFeatures.length) +
+' WFS-records ontvangen. Controleer bij de bron ' +
+'of de volledige dataset is opgehaald.',
+'success'
+);
+applyFilters();
+}
+/* =====================================================
+FILTERS
+===================================================== */
+function applyFilters() {
+const selectedWijk = $('wijkFilter').value;
+const selected = $('speciesFilter').value;
+const special = $('specialFilter').value;
+const search = normalize($('search').value);
+visibleFeatures = allFeatures.filter(f => {
+const p = f.properties || {};
+const name = speciesName(f);
+if (selectedWijk) {
+const boomWijk = String(getValue(p, ['wijknaam', 'wijk']) || '').trim();
+if (normalize(boomWijk) !== normalize(selectedWijk)) return false;
+}
+if (selected && name !== selected) return false;
+if (search && !normalize(name).includes(search)) {
+return false;
+}
+if (special === 'valuable' &&
+!isYes(getValue(p, ['waardevol']))) {
+return false;
+}
+if (special === 'monumental' &&
+!isYes(getValue(p, ['monumentaal']))) {
+return false;
+}
+return true;
+});
+if (selectedWijk && wijkLayersByName[selectedWijk]) {
+map._userMoved = true;
+map.fitBounds(wijkLayersByName[selectedWijk].getBounds(), { padding: [30, 30] });
+}
+drawMap(visibleFeatures);
+updateDashboard(visibleFeatures);
+}
+/* =====================================================
+DASHBOARD KPI'S
+===================================================== */
+function updateDashboard(features) {
+const counts = countsBySpecies(features);
+const allCounts = countsBySpecies(allFeatures);
+const known = counts.filter(x => x[0] !== 'Onbekend');
+const total = features.length;
+let valuable = 0;
+let monumental = 0;
+features.forEach(f => {
+const p = f.properties || {};
+if (isYes(getValue(p, ['waardevol']))) valuable++;
+if (isYes(getValue(p, ['monumentaal']))) monumental++;
+});
+$('total').textContent = formatNumber(total);
+$('speciesCount').textContent = formatNumber(known.length);
+$('valuable').textContent = formatNumber(valuable);
+$('monumental').textContent = formatNumber(monumental);
+updateSpeciesFilter(allCounts);
+updateSpeciesList(counts);
+updateSpeciesCharts(counts, total);
+updateDiversity(counts, total);
+updateTaxonomy(counts);
+updateWijken(features);
+}
+function updateSpeciesFilter(counts) {
+const select = $('speciesFilter');
+const previous = select.value;
+select.innerHTML =
+'Alle boomsoorten';
+counts.forEach(([name]) => {
+if (name === 'Onbekend') return;
+const option = document.createElement('option');
+option.value = name;
+option.textContent = name;
+select.appendChild(option);
+});
+if ([...select.options].some(o => o.value === previous)) {
+select.value = previous;
+}
+}
+function updateSpeciesList(counts) {
+if (!counts.length) {
+$('speciesList').innerHTML = 'Geen bomen gevonden voor dit filter.';
+return;
+}
+$('speciesList').innerHTML =
+counts.slice(0, 20).map(([name, count]) =>
+'' +
+safe(name) + '' +
+formatNumber(count) + ''
+).join('');
+}
+/* =====================================================
+GRAFIEKEN
+===================================================== */
+function createChart(id, type, labels, datasets, options = {}) {
+if (charts[id]) charts[id].destroy();
+const ctx = $(id);
+if (!ctx) return;
+charts[id] = new Chart(ctx, {
+type: type,
+data: {
+labels: labels,
+datasets: datasets
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+plugins: {
+legend: { display: type === 'doughnut' }
+},
+...options
+}
+});
+}
+function updateSpeciesCharts(counts, total) {
+const top = counts
+.filter(x => x[0] !== 'Onbekend')
+.slice(0, 10);
+createChart(
+'speciesChart',
+'doughnut',
+top.map(x => x[0]),
+[{
+data: top.map(x => x[1]),
+backgroundColor: [
+'#174b36', '#39875a', '#8dbb75', '#d3a54c',
+'#6799a0', '#8c76aa', '#b4a1c6', '#a5bd8a',
+'#c28e66', '#71917e'
+]
+}]
+);
+createChart(
+'topChart',
+'bar',
+top.map(x => x[0]),
+[{
+label: 'Aantal bomen',
+data: top.map(x => x[1]),
+backgroundColor: '#39875a'
+}],
+{ indexAxis: 'y' }
+);
+$('speciesTable').innerHTML =
+'' +
+'Boomsoort' +
+'Aantal' +
+'Aandeel' +
+'' +
+counts.map(([name, count]) =>
+'' + safe(name) + '' +
+formatNumber(count) + '' +
+(total ?
+(100 * count / total).toFixed(2) : 0) +
+'%'
+).join('') +
+'';
+}
+/* =====================================================
+BIODIVERSITEITSINDICATOREN
+===================================================== */
+function updateDiversity(counts, total) {
+const valid = counts.filter(x => x[0] !== 'Onbekend');
+const sum = valid.reduce((s, x) => s + x[1], 0);
+if (!sum || valid.length === 0) {
+$('shannon').textContent = '–';
+$('simpson').textContent = '–';
+$('evenness').textContent = '–';
+$('dominance').textContent = '–';
+if (charts.diversityChart) charts.diversityChart.destroy();
+return;
+}
+const proportions = valid.map(x => x[1] / sum);
+const shannon = -proportions.reduce((s, p) =>
+s + (p > 0 ? p * Math.log(p) : 0), 0
+);
+const simpson = 1 - proportions.reduce(
+(s, p) => s + p * p, 0
+);
+const evenness = valid.length > 1 ?
+shannon / Math.log(valid.length) : 0;
+const dominance = valid[0][1] / sum * 100;
+$('shannon').textContent = shannon.toFixed(3);
+$('simpson').textContent = simpson.toFixed(3);
+$('evenness').textContent = evenness.toFixed(3);
+$('dominance').textContent =
+dominance.toFixed(1) + '%';
+createChart(
+'diversityChart',
+'bar',
+valid.slice(0, 15).map(x => x[0]),
+[{
+label: 'Aandeel (%)',
+data: valid.slice(0, 15).map(x => 100 * x[1] / sum),
+backgroundColor: '#39875a'
+}],
+{ indexAxis: 'y' }
+);
+}
+/* =====================================================
+ECOLOGISCHE CLASSIFICATIE
+===================================================== */
+function updateTaxonomy(counts) {
+let native = 0;
+let foreign = 0;
+let invasive = 0;
+let unknown = 0;
+counts.forEach(([name, count]) => {
+const item = taxonomy[normalize(name)];
+if (!item) {
+unknown += count;
+return;
+}
+if (item.classificatie === 'inheems') {
+native += count;
+} else if (item.classificatie === 'uitheems') {
+foreign += count;
+} else {
+unknown += count;
+}
+if (item.invasief === true) {
+invasive += count;
+}
+});
+$('taxonomyResults').innerHTML =
+'' +
+'' +
+formatNumber(native) +
+'Inheemse bomen' +
+'' +
+formatNumber(foreign) +
+'Uitheemse bomen' +
+'' +
+formatNumber(invasive) +
+'Geregistreerde invasieve bomen' +
+'' +
+formatNumber(unknown) +
+'Nog niet geclassificeerd' +
+'' +
+'' +
+formatNumber(native + foreign) +
+' bomen met een bekende herkomstclassificatie.';
+}
+$('taxonomyFile').addEventListener('change', async event => {
+const file = event.target.files[0];
+if (!file) return;
+try {
+const text = await file.text();
+const lines = text
+.replace(/^\uFEFF/, '')
+.split(/\r?\n/);
+const delimiter = lines[0].includes(';') ? ';' : ',';
+const headers = lines[0].split(delimiter).map(normalize);
+const idx = {
+species: headers.indexOf('soort'),
+classification: headers.indexOf('classificatie'),
+invasive: headers.indexOf('invasief')
+};
+if (Object.values(idx).some(i => i < 0)) {
+throw Error(
+'CSV moet kolommen soort, classificatie en invasief bevatten.'
+);
+}
+taxonomy = {};
+lines.slice(1).forEach(line => {
+if (!line.trim()) return;
+const cols = line.split(delimiter).map(x => x.trim());
+const classification = normalize(
+cols[idx.classification]
+);
+if (!['inheems', 'uitheems'].includes(classification)) {
+return;
+}
+taxonomy[normalize(cols[idx.species])] = {
+classificatie: classification,
+invasief: /^(ja|true|1)$/i.test(
+cols[idx.invasive] || ''
+)
+};
+});
+$('taxonomyStatus').textContent =
+Object.keys(taxonomy).length +
+' soorten ingelezen uit de aanvullende soortenlijst.';
+updateTaxonomy(countsBySpecies(visibleFeatures));
+} catch (error) {
+$('taxonomyStatus').textContent =
+'Fout: ' + error.message;
+}
+});
+/* =====================================================
+WIJKANALYSE
+===================================================== */
+function updateWijken(features) {
+const wijkField = findField(features[0]?.properties || {}, ['wijknaam', 'wijk']);
+if (!wijkField) {
+$('wijkNotice').textContent =
+'Geen herkenbaar wijk- of buurtveld gevonden in de ingelezen WFS-laag. ' +
+'De wijkanalyse wordt pas beschikbaar na koppeling van een officiële ' +
+'wijkgrenzenlaag en ruimtelijke koppeling van de bomen.';
+$('wijkContent').innerHTML =
+'De bomen worden niet op basis van aannames aan wijken toegewezen.';
+if (charts.wijkChart) {
+charts.wijkChart.destroy();
+}
+return;
+}
+const groups = {};
+features.forEach(f => {
+const name = f.properties?.[wijkField] || 'Onbekend';
+if (!groups[name]) {
+groups[name] = {
+total: 0,
+species: new Set()
+};
+}
+groups[name].total++;
+groups[name].species.add(speciesName(f));
+});
+const rows = Object.entries(groups).sort(
+(a, b) => b[1].total - a[1].total
+);
+$('wijkNotice').textContent =
+'Wijkanalyse op basis van veld: ' + wijkField;
+$('wijkContent').innerHTML =
+'' +
+'Wijk/buurt' +
+'Bomen' +
+'Soorten' +
+'' +
+rows.map(([name, g]) =>
+'' + safe(name) + '' +
+formatNumber(g.total) + '' +
+g.species.size + ''
+).join('') +
+'';
+createChart(
+'wijkChart',
+'bar',
+rows.slice(0, 15).map(x => x[0]),
+[{
+label: 'Aantal bomen',
+data: rows.slice(0, 15).map(x => x[1].total),
+backgroundColor: '#39875a'
+}],
+{ indexAxis: 'y' }
+);
+}
+/* =====================================================
+CSV EXPORT
+===================================================== */
+function downloadCSV() {
+if (!visibleFeatures.length) {
+alert('Er zijn geen boomgegevens om te exporteren.');
+return;
+}
+const headers = fields;
+const lines = [
+headers.map(csvCell).join(';')
+];
+visibleFeatures.forEach(feature => {
+const p = feature.properties || {};
+lines.push(
+headers.map(h => csvCell(p[h])).join(';')
+);
+});
+const blob = new Blob(
+['\uFEFF' + lines.join('\r\n')],
+{ type: 'text/csv;charset=utf-8' }
+);
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = 'bomen-nijmegen.csv';
+a.click();
+URL.revokeObjectURL(url);
+}
+function csvCell(value) {
+return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+}
+/* =====================================================
+NAVIGATIE EN BEDIENING
+===================================================== */
+document.querySelectorAll('.tabs button').forEach(button => {
+button.addEventListener('click', () => {
+document.querySelectorAll('.tabs button').forEach(b =>
+b.classList.remove('active')
+);
+document.querySelectorAll('.view').forEach(v =>
+v.classList.remove('active')
+);
+button.classList.add('active');
+$(button.dataset.view).classList.add('active');
+setTimeout(() => {
+map.invalidateSize();
+}, 100);
+});
+});
+$('applyFilters').addEventListener('click', applyFilters);
+$('wijkFilter').addEventListener('change', applyFilters);
+$('speciesFilter').addEventListener('change', applyFilters);
+$('specialFilter').addEventListener('change', applyFilters);
+$('search').addEventListener('input', applyFilters);
+$('clearFilters').addEventListener('click', () => {
+$('wijkFilter').value = '';
+$('speciesFilter').value = '';
+$('specialFilter').value = '';
+$('search').value = '';
+map.setView(CITY_CENTER, 12);
+applyFilters();
+});
+$('refresh').addEventListener('click', () => {
+loadWijken();
+loadTrees($('layer').value).catch(e =>
+status('Fout bij ophalen: ' + e.message, 'error')
+);
+});
+$('layer').addEventListener('change', () => {
+loadTrees($('layer').value).catch(e =>
+status('Fout bij ophalen: ' + e.message, 'error')
+);
+});
+$('download').addEventListener('click', downloadCSV);
+$('zoomCity').addEventListener('click', () => {
+map.setView(CITY_CENTER, 12);
+});
+map.on('movestart', () => {
+map._userMoved = true;
+});
+/* =====================================================
+START VAN HET DASHBOARD
+===================================================== */
+(async () => {
+try {
+status('WFS-service controleren...');
+loadWijken();
+const layer = await loadCapabilities();
+await loadTrees(layer);
+} catch (error) {
+console.error(error);
+status(
+'Kan de gemeentelijke WFS niet volledig laden: ' +
+error.message +
+'. Controleer internetverbinding, CORS en WFS-beschikbaarheid.',
+'error'
+);
+}
 })();
-
-</script>
-
-</body>
-</html>
