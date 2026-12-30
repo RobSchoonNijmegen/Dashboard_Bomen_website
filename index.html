@@ -340,6 +340,11 @@ footer {
    <label for="layer">Gemeentelijke WFS-laag</label>
    <select id="layer"></select>
 
+   <label for="wijkFilter">Wijk</label>
+   <select id="wijkFilter">
+    <option value="">Alle wijken</option>
+   </select>
+
    <label for="speciesFilter">Boomsoort</label>
    <select id="speciesFilter">
     <option value="">Alle boomsoorten</option>
@@ -567,6 +572,14 @@ footer {
 /* =====================================================
    CONFIGURATIE
 ===================================================== */
+const WFS =
+'https://nijmegen.nl';
+
+const WFS_WIJKEN =
+'https://nijmegen.nl';
+
+const WIJKEN_LAYER =
+'extern_GEO_Gebiedsindelingen:GEO_IND_WIJKEN';
 
 const WFS =
 'https://services.nijmegen.nl/geoservices/extern_BOR_Groen/ows';
@@ -589,6 +602,7 @@ let speciesField = null;
 let layerName = '';
 let charts = {};
 let taxonomy = {...VERIFIED_TAXONOMY};
+let wijkLayersByName = {};
 
 function status(message,type='') {
  $('status').className='status '+type;
@@ -627,8 +641,8 @@ function isYes(value) {
  );
 }
 
-function endpoint(params) {
- return WFS+'?'+new URLSearchParams(params).toString();
+function endpoint(params, baseUrl = WFS) {
+ return baseUrl+'?'+new URLSearchParams(params).toString();
 }
 
 function speciesName(feature) {
@@ -678,7 +692,109 @@ const clusters=L.markerClusterGroup({
  spiderfyOnMaxZoom:true
 });
 
+// Pane zodat wijkgrenzen altijd onder de bomen-markers liggen
+map.createPane('wijkenPane');
+map.getPane('wijkenPane').style.zIndex = 350;
+
+const wijkenLayer = L.geoJSON(null, {
+ pane: 'wijkenPane',
+ style: {
+  color: '#174b36',
+  weight: 2,
+  opacity: 0.85,
+  fillColor: '#9bc77c',
+  fillOpacity: 0.12
+ },
+ onEachFeature: (feature, layer) => {
+  const p = feature.properties || {};
+  const naam = getValue(p, ['wijknaam', 'wijk_oms', 'naam', 'omschrijving']) || 'Wijk in Nijmegen';
+
+  const rows = Object.entries(p).map(([key, val]) =>
+   '<tr><td>' + safe(key) + '</td><td>' + safe(val) + '</td></tr>'
+  ).join('');
+
+  layer.bindPopup('<b>' + safe(naam) + '</b><table>' + rows + '</table>');
+  layer.bindTooltip(safe(naam), { sticky: true });
+
+  layer.on({
+   mouseover: e => e.target.setStyle({ weight: 3, fillOpacity: 0.28 }),
+   mouseout: e => wijkenLayer.resetStyle(e.target)
+  });
+ }
+}).addTo(map);
+
+
+
 map.addLayer(clusters);
+
+L.control.layers(null, {
+ 'Wijkgrenzen Nijmegen': wijkenLayer,
+ 'Bomen': clusters
+}, { collapsed: false }).addTo(map);
+
+function convertCoordsRecursive(coords) {
+ if (typeof coords[0] === 'number') {
+  const [x, y] = coords;
+  if (x > 1000 && y > 1000) {
+   const [lat, lon] = rdToWgs84(x, y);
+   return [lon, lat];
+  }
+  return coords;
+ }
+ return coords.map(convertCoordsRecursive);
+}
+
+async function loadWijken() {
+ try {
+  const url = endpoint({
+   service: 'WFS',
+   version: '2.0.0',
+   request: 'GetFeature',
+   typeNames: WIJKEN_LAYER,
+   outputFormat: 'application/json',
+   srsName: 'EPSG:4326'
+  }, WFS_WIJKEN);
+
+  const response = await fetch(url);
+  if (!response.ok) return;
+
+  const data = await response.json();
+  if (!Array.isArray(data.features)) return;
+
+  data.features.forEach(f => {
+   if (f.geometry && f.geometry.coordinates) {
+    f.geometry.coordinates = convertCoordsRecursive(f.geometry.coordinates);
+   }
+  });
+
+  wijkenLayer.clearLayers();
+  wijkenLayer.addData(data);
+
+  wijkLayersByName = {};
+  wijkenLayer.eachLayer(layer => {
+   const p = layer.feature?.properties || {};
+   const naam = String(getValue(p, ['wijknaam', 'wijk_oms', 'naam', 'omschrijving']) || '').trim();
+   if (naam) wijkLayersByName[naam] = layer;
+  });
+
+  const select = $('wijkFilter');
+  const current = select.value;
+  select.innerHTML = '<option value="">Alle wijken</option>';
+
+  Object.keys(wijkLayersByName)
+   .sort((a, b) => a.localeCompare(b, 'nl'))
+   .forEach(naam => {
+    const opt = document.createElement('option');
+    opt.value = naam;
+    opt.textContent = naam;
+    select.appendChild(opt);
+   });
+
+  if (wijkLayersByName[current]) select.value = current;
+ } catch (e) {
+  console.warn('Wijkgrenzen konden niet worden geladen:', e);
+ }
+}
 
 function markerColor(feature) {
  const p=feature.properties || {};
@@ -933,7 +1049,48 @@ async function loadTrees(layer) {
  $('fieldInfo').textContent=fields.join(', ');
  $('wfsAddress').textContent=WFS;
 
- applyFilters();
+function applyFilters() {
+ const selectedWijk=$('wijkFilter').value;
+ const selected=$('speciesFilter').value;
+ const special=$('specialFilter').value;
+ const search=normalize($('search').value);
+
+ visibleFeatures=allFeatures.filter(f=>{
+  const p=f.properties || {};
+  const name=speciesName(f);
+
+  if(selectedWijk) {
+   const boomWijk=String(getValue(p,['wijknaam','wijk']) || '').trim();
+   if(normalize(boomWijk)!==normalize(selectedWijk)) return false;
+  }
+
+  if(selected && name!==selected) return false;
+
+  if(search && !normalize(name).includes(search)) {
+   return false;
+  }
+
+  if(special==='valuable' &&
+   !isYes(getValue(p,['waardevol']))) {
+   return false;
+  }
+
+  if(special==='monumental' &&
+   !isYes(getValue(p,['monumentaal']))) {
+   return false;
+  }
+
+  return true;
+ });
+
+ if(selectedWijk && wijkLayersByName[selectedWijk]) {
+  map._userMoved=true;
+  map.fitBounds(wijkLayersByName[selectedWijk].getBounds(),{padding:[30,30]});
+ }
+
+ drawMap(visibleFeatures);
+ updateDashboard(visibleFeatures);
+}
 
  status(
   formatNumber(allFeatures.length)+
@@ -1439,6 +1596,20 @@ document.querySelectorAll('.tabs button').forEach(button=>{
 $('applyFilters').addEventListener('click',applyFilters);
 $('speciesFilter').addEventListener('change',applyFilters);
 $('specialFilter').addEventListener('change',applyFilters);
+$('wijkFilter').addEventListener('change',applyFilters);
+$('speciesFilter').addEventListener('change',applyFilters);
+$('specialFilter').addEventListener('change',applyFilters);
+$('search').addEventListener('input',applyFilters);
+
+$('clearFilters').addEventListener('click',()=>{
+ $('wijkFilter').value='';
+ $('speciesFilter').value='';
+ $('specialFilter').value='';
+ $('search').value='';
+ map.setView(CITY_CENTER,12);
+
+ applyFilters();
+});
 $('search').addEventListener('input',applyFilters);
 
 $('clearFilters').addEventListener('click',()=>{
@@ -1450,6 +1621,7 @@ $('clearFilters').addEventListener('click',()=>{
 });
 
 $('refresh').addEventListener('click',()=>{
+ loadWijken();
  loadTrees($('layer').value).catch(e=>
   status('Fout bij ophalen: '+e.message,'error')
  );
@@ -1481,6 +1653,7 @@ map.on('movestart',()=>{
  try {
   status('WFS-service controleren...');
 
+  loadWijken();
   const layer=await loadCapabilities();
 
   await loadTrees(layer);
