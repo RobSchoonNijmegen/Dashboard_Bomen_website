@@ -1,1503 +1,1116 @@
-<!DOCTYPE html>
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+							<style>
+								body {
+									background-color: white; /* Ensure the iframe has a white background */
+								}
+
+								
+							</style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
 <html lang="nl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bomen Nijmegen - Biodiversiteitsdashboard</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174b36">
+  <title>Bomen Nijmegen - Biodiversiteitsdashboard</title>
 
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
-
-<style>
-:root {
- --green:#174b36;
- --green2:#276b49;
- --light:#eaf2eb;
- --accent:#9bc77c;
- --ink:#23352b;
- --muted:#718075;
- --white:#fff;
- --border:#dfe8df;
- --orange:#e5a34d;
-}
-* {box-sizing:border-box}
-body {
- margin:0;
- background:#f3f6f2;
- color:var(--ink);
- font-family:Arial,Helvetica,sans-serif;
-}
-header {
- background:linear-gradient(120deg,#143d2c,#286b48);
- color:white;
- padding:28px 5%;
-}
-header h1 {margin:0 0 8px;font-size:30px}
-header p {margin:0;color:#d9e8dc}
-.header-row {
- max-width:1500px;
- margin:auto;
- display:flex;
- align-items:center;
- gap:15px;
-}
-.logo {font-size:38px}
-main {
- max-width:1500px;
- margin:auto;
- padding:22px;
-}
-.status {
- padding:13px 16px;
- background:white;
- border-radius:9px;
- margin-bottom:16px;
- border:1px solid var(--border);
- font-size:13px;
- line-height:1.5;
-}
-.status.error {border-left:5px solid #c64b43}
-.status.success {border-left:5px solid #3c925e}
-.cards {
- display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:13px;
- margin-bottom:18px;
-}
-.card {
- background:white;
- border:1px solid var(--border);
- border-radius:11px;
- padding:19px;
- box-shadow:0 2px 8px #183a2108;
-}
-.card strong {
- display:block;
- font-size:28px;
- color:var(--green);
- margin-bottom:5px;
-}
-.card span {
- font-size:13px;
- color:var(--muted);
-}
-.tabs {
- display:flex;
- gap:7px;
- flex-wrap:wrap;
- margin:20px 0;
-}
-.tabs button {
- background:#fff;
- color:var(--green);
- border:1px solid var(--border);
- padding:12px 18px;
- border-radius:8px;
- font-weight:bold;
- cursor:pointer;
-}
-.tabs button.active {
- background:var(--green);
- color:white;
-}
-.view {display:none}
-.view.active {display:block}
-.panel {
- background:white;
- border:1px solid var(--border);
- border-radius:11px;
- padding:18px;
- margin-bottom:16px;
- min-width:0;
-}
-.layout {
- display:grid;
- grid-template-columns:minmax(0,1fr) 310px;
- gap:16px;
-}
-#map {
- width:100%;
- height:650px;
- border-radius:8px;
- background:#e5e9e3;
-}
-.map-tools {
- display:flex;
- gap:10px;
- flex-wrap:wrap;
- margin:0 0 12px;
- align-items:center;
-}
-.map-tools button,.action {
- background:var(--green);
- color:white;
- border:0;
- padding:10px 13px;
- border-radius:6px;
- cursor:pointer;
-}
-input,select {
- width:100%;
- padding:10px;
- border:1px solid #ccd8cd;
- border-radius:6px;
- background:white;
- color:var(--ink);
- margin:6px 0 14px;
-}
-label {
- font-size:13px;
- font-weight:bold;
-}
-.small {
- font-size:12px;
- color:var(--muted);
- line-height:1.6;
-}
-.chart-grid {
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:16px;
-}
-.chart-box {
- min-height:310px;
- position:relative;
-}
-.chart-box canvas {max-height:270px}
-.metric {
- background:var(--light);
- padding:16px;
- border-radius:9px;
-}
-.metric strong {
- display:block;
- font-size:25px;
- color:var(--green);
-}
-.species-list {
- max-height:390px;
- overflow:auto;
-}
-.species {
- display:flex;
- justify-content:space-between;
- gap:10px;
- padding:9px 2px;
- border-bottom:1px solid #edf1ed;
- font-size:12px;
-}
-.species b {white-space:nowrap}
-.notice {
- background:#fff7e9;
- border-left:4px solid var(--orange);
- padding:12px;
- border-radius:5px;
- font-size:13px;
- line-height:1.6;
- margin:12px 0;
-}
-.good {
- background:#edf7ef;
- border-left:4px solid #45965c;
- padding:12px;
- border-radius:5px;
- font-size:13px;
- line-height:1.6;
-}
-table {
- border-collapse:collapse;
- width:100%;
- font-size:12px;
-}
-td,th {
- padding:8px;
- text-align:left;
- border-bottom:1px solid #edf1ed;
-}
-td:first-child {
- font-weight: bold;
- white-space: nowrap;
- padding-right: 16px;
-}
-footer {
- padding:25px;
- text-align:center;
- color:var(--muted);
- font-size:12px;
-}
-.leaflet-popup-content {
- min-width: 360px !important;
- max-height: 320px;
- overflow: auto;
-}
-.leaflet-popup-content table {
- width: 100% !important;
- table-layout: auto !important;
-}
-.leaflet-popup-content td:first-child {
- width: 45% !important;
- min-width: 150px !important;
- white-space: nowrap !important;
- word-break: normal !important;
- overflow-wrap: normal !important;
- padding-right: 16px !important;
- font-weight: bold;
-}
-.leaflet-popup-content td:last-child {
- width: 55% !important;
- white-space: normal !important;
-}
-@media(max-width:900px) {
- .cards {grid-template-columns:repeat(2,1fr)}
- .layout {grid-template-columns:1fr}
- .chart-grid {grid-template-columns:1fr}
- #map {height:500px}
-}
-@media(max-width:500px) {
- main {padding:10px}
- .cards {
-  grid-template-columns:repeat(2,1fr);
-  gap:7px;
- }
- .card {padding:12px}
- .card strong {font-size:22px}
- header h1 {font-size:24px}
- #map {height:430px}
-}
-</style>
+  <style>
+    :root {
+      --green:#174b36; --green2:#276b49; --light:#eaf2eb;
+      --accent:#9bc77c; --ink:#23352b; --muted:#718075;
+      --white:#fff; --border:#dfe8df; --orange:#e5a34d;
+      --danger:#b83f38;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f3f6f2; color:var(--ink); font-family:Arial,Helvetica,sans-serif; }
+    header { background:linear-gradient(120deg,#143d2c,#286b48); color:#fff; padding:28px 5%; }
+    header h1 { margin:0 0 8px; font-size:30px; }
+    header p { margin:0; color:#d9e8dc; }
+    .header-row { max-width:1500px; margin:auto; display:flex; align-items:center; gap:15px; }
+    .logo { font-size:38px; }
+    main { max-width:1500px; margin:auto; padding:22px; }
+    .status {
+      padding:13px 16px; background:#fff; border-radius:9px;
+      margin-bottom:16px; border:1px solid var(--border); font-size:13px; line-height:1.5;
+    }
+    .status.error  { border-left:5px solid #c64b43; }
+    .status.success{ border-left:5px solid #3c925e; }
+    .status.loading{ border-left:5px solid var(--orange); }
+    .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; margin-bottom:18px; }
+    .card,.panel { background:#fff; border:1px solid var(--border); border-radius:11px; box-shadow:0 2px 8px #183a2108; }
+    .card { padding:19px; }
+    .card strong { display:block; font-size:28px; color:var(--green); margin-bottom:5px; }
+    .card span { font-size:13px; color:var(--muted); }
+    .tabs { display:flex; gap:7px; flex-wrap:wrap; margin:20px 0; }
+    .tabs button,.map-tools button,.action {
+      border:1px solid var(--border); padding:11px 16px; border-radius:8px; font-weight:bold; cursor:pointer;
+    }
+    .tabs button { background:#fff; color:var(--green); }
+    .tabs button.active,.map-tools button,.action { background:var(--green); color:#fff; border-color:var(--green); }
+    .tabs button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible {
+      outline:3px solid #9bc77c; outline-offset:2px;
+    }
+    .view { display:none; }
+    .view.active { display:block; }
+    .panel { padding:18px; margin-bottom:16px; min-width:0; }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) 310px; gap:16px; }
+    .map-wrap { position:relative; }
+    #map { width:100%; height:650px; border-radius:8px; background:#e5e9e3; }
+    .map-layer-toggles {
+      position:absolute; right:14px; top:14px; z-index:1000;
+      display:flex; flex-direction:column; align-items:stretch; gap:7px; max-width:calc(100% - 28px);
+    }
+    .map-layer-toggles .toggle-label {
+      margin:0; justify-content:flex-start;
+      background:#fff; border:1px solid #d5d9d5; box-shadow:0 1px 6px #0003; white-space:nowrap;
+    }
+    .map-tools { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 12px; align-items:center; }
+    .map-tools button,.action { padding:10px 13px; border:0; }
+    .toggle-label {
+      display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:bold;
+      color:var(--ink); background:var(--light); padding:8px 12px; border-radius:6px;
+      border:1px solid var(--border); cursor:pointer; margin-left:auto;
+    }
+    .toggle-label input { width:auto; margin:0; }
+    input,select {
+      width:100%; padding:10px; border:1px solid #ccd8cd;
+      border-radius:6px; background:#fff; color:var(--ink); margin:6px 0 14px;
+    }
+    input[type="file"] { padding:8px; }
+    label { font-size:13px; font-weight:bold; }
+    .small { font-size:12px; color:var(--muted); line-height:1.6; }
+    .chart-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .chart-box { min-height:310px; position:relative; }
+    .chart-box canvas { max-height:270px; }
+    /* FIX: diversityChart krijgt meer hoogte voor de labels */
+    #diversityChart { max-height:none !important; }
+    .diversity-box { min-height:500px; position:relative; }
+    .metric { background:var(--light); padding:16px; border-radius:9px; }
+    .metric strong { display:block; font-size:25px; color:var(--green); }
+    .species-list { max-height:390px; overflow:auto; }
+    .species {
+      display:flex; justify-content:space-between; gap:10px;
+      padding:9px 2px; border-bottom:1px solid #edf1ed; font-size:12px;
+    }
+    .species b { white-space:nowrap; }
+    .notice,.good { padding:12px; border-radius:5px; font-size:13px; line-height:1.6; margin:12px 0; }
+    .notice { background:#fff7e9; border-left:4px solid var(--orange); }
+    .good   { background:#edf7ef; border-left:4px solid #45965c; }
+    .table-wrap { width:100%; overflow:auto; }
+    table { border-collapse:collapse; width:100%; font-size:12px; }
+    td,th { padding:8px; text-align:left; border-bottom:1px solid #edf1ed; }
+    th { background:#f6f8f5; position:sticky; top:0; }
+    td:first-child { font-weight:bold; }
+    footer { padding:25px; text-align:center; color:var(--muted); font-size:12px; }
+    .leaflet-popup-content-wrapper { max-width:620px !important; }
+    .leaflet-popup-content {
+      min-width:400px; max-width:600px; max-height:400px; overflow:auto; margin:12px 16px;
+    }
+    .leaflet-popup-content table { width:auto; min-width:100%; table-layout:auto; }
+    .leaflet-popup-content td:first-child {
+      white-space:nowrap; font-weight:bold; padding-right:16px; vertical-align:top;
+    }
+    .leaflet-popup-content td:last-child { white-space:nowrap; vertical-align:top; }
+    .wijk-tooltip {
+      background:rgba(23,75,54,.9); color:#fff; border:0;
+      border-radius:4px; font-weight:bold; font-size:12px; padding:4px 8px;
+    }
+    .source-list { overflow-wrap:anywhere; }
+    .source-list a { color:var(--green2); }
+    @media(max-width:900px) {
+      .cards { grid-template-columns:repeat(2,1fr); }
+      .layout { grid-template-columns:1fr; }
+      .chart-grid { grid-template-columns:1fr; }
+      #map { height:500px; }
+      .toggle-label { margin-left:0; }
+    }
+    @media(max-width:500px) {
+      main { padding:10px; }
+      .cards { gap:7px; }
+      .card { padding:12px; }
+      .card strong { font-size:22px; }
+      header h1 { font-size:24px; }
+      #map { height:430px; }
+      .tabs button { flex:1 1 44%; }
+    }
+  </style>
 </head>
-
 <body>
-
 <header>
- <div class="header-row">
-  <div class="logo"></div>
-  <div>
-   <h1>Bomen Nijmegen</h1>
-   <p>Ontdek de bomen, soortenrijkdom en biodiversiteit van onze stad.</p>
+  <div class="header-row">
+    <div class="logo" aria-hidden="true">🌳</div>
+    <div>
+      <h1>Bomen Nijmegen</h1>
+      <p>Ontdek de bomen, soortenrijkdom en biodiversiteit van onze stad.</p>
+    </div>
   </div>
- </div>
 </header>
 
 <main>
-
-<div class="status" id="status">
- Verbinding met de gemeentelijke WFS wordt opgebouwd...
-</div>
-
-<section class="cards">
- <div class="card">
-  <strong id="total">–</strong>
-  <span>Ingelezen bomen</span>
- </div>
- <div class="card">
-  <strong id="speciesCount">–</strong>
-  <span>Verschillende boomsoorten</span>
- </div>
- <div class="card">
-  <strong id="valuable">–</strong>
-  <span>Waardevolle bomen</span>
- </div>
- <div class="card">
-  <strong id="monumental">–</strong>
-  <span>Monumentale bomen</span>
- </div>
-</section>
-
-<div class="tabs">
- <button class="active" data-view="kaart">Bomenkaart</button>
- <button data-view="soorten">Boomsoorten</button>
- <button data-view="bio">Biodiversiteit</button>
- <button data-view="wijk">Wijken</button>
- <button data-view="informatie">Databron</button>
-</div>
-
-<!-- KAART -->
-<section class="view active" id="kaart">
- <div class="layout">
-  <div class="panel">
-   <h2>Interactieve bomenkaart Nijmegen</h2>
-   <div class="map-tools">
-    <button id="zoomCity">Heel Nijmegen</button>
-    <button id="refresh">Gegevens vernieuwen</button>
-    <button id="download">Download CSV</button>
-   </div>
-   <div id="map"></div>
-   <p class="small">
-    Klik op een boom voor de beschikbare kenmerken.
-    Bij uitzoomen worden bomen gegroepeerd.
-   </p>
+  <div class="status loading" id="status" role="status" aria-live="polite">
+    Verbinding met de gemeentelijke WFS wordt opgebouwd...
   </div>
 
-  <aside class="panel">
-   <h2>Zoek en filter</h2>
-   <label for="layer">Gemeentelijke WFS-laag</label>
-   <select id="layer"></select>
+  <section class="cards" aria-label="Kerncijfers">
+    <div class="card"><strong id="total">–</strong><span>Ingelezen bomen</span></div>
+    <div class="card"><strong id="speciesCount">–</strong><span>Verschillende boomsoorten</span></div>
+    <div class="card"><strong id="valuable">–</strong><span>Waardevolle bomen</span></div>
+    <div class="card"><strong id="monumental">–</strong><span>Monumentale bomen</span></div>
+  </section>
 
-   <label for="speciesFilter">Boomsoort</label>
-   <select id="speciesFilter">
-    <option value="">Alle boomsoorten</option>
-   </select>
+  <nav class="tabs" aria-label="Dashboardonderdelen">
+    <button class="active" data-view="kaart" type="button">Bomenkaart</button>
+    <button data-view="soorten" type="button">Boomsoorten</button>
+    <button data-view="bio" type="button">Biodiversiteit</button>
+    <button data-view="wijk" type="button">Wijken</button>
+    <button data-view="informatie" type="button">Databron</button>
+  </nav>
 
-   <label for="specialFilter">Bijzondere bomen</label>
-   <select id="specialFilter">
-    <option value="">Alle bomen</option>
-    <option value="valuable">Waardevolle bomen</option>
-    <option value="monumental">Monumentale bomen</option>
-   </select>
+  <section class="view active" id="kaart">
+    <div class="layout">
+      <div class="panel">
+        <h2>Interactieve bomenkaart Nijmegen</h2>
+        <div class="map-tools">
+          <button id="zoomCity" type="button">Heel Nijmegen</button>
+          <button id="refresh" type="button">Gegevens vernieuwen</button>
+          <button id="download" type="button">Download CSV</button>
+        </div>
+        <div class="map-wrap">
+          <div id="map" aria-label="Kaart met bomen in Nijmegen"></div>
+          <div class="map-layer-toggles" aria-label="Kaartlagen tonen of verbergen">
+            <label class="toggle-label"><input type="checkbox" id="toggleLuchtfoto"> Toon luchtfoto</label>
+            <label class="toggle-label"><input type="checkbox" id="toggleGemeente" checked> Toon gemeentegrens</label>
+            <label class="toggle-label"><input type="checkbox" id="toggleWijken" checked> Toon wijkgrenzen</label>
+          </div>
+        </div>
+        <p class="small">Klik op een wijk om te filteren. Klik nogmaals op dezelfde wijk om het filter te wissen. Klik op een boom voor kenmerken.</p>
+      </div>
 
-   <label for="search">Zoek boomsoort</label>
-   <input id="search" placeholder="Typ een soortnaam...">
+      <aside class="panel">
+        <h2>Zoek en filter</h2>
 
-   <button class="action" id="applyFilters">
-    Filters toepassen
-   </button>
-   <button class="action" id="clearFilters"
-   style="margin-top:7px;background:#718075">
-    Filters wissen
-   </button>
+        <label for="wijkFilter">Wijk</label>
+        <select id="wijkFilter"><option value="">Alle wijken</option></select>
 
-   <h3>Top 20 boomsoorten</h3>
-   <div id="speciesList" class="species-list">
-    Gegevens worden geladen...
-   </div>
-  </aside>
- </div>
-</section>
+        <label for="speciesFilter">Boomsoort</label>
+        <select id="speciesFilter"><option value="">Alle boomsoorten</option></select>
 
+        <label for="specialFilter">Bijzondere bomen</label>
+        <select id="specialFilter">
+          <option value="">Alle bomen</option>
+          <option value="valuable">Waardevolle bomen</option>
+          <option value="monumental">Monumentale bomen</option>
+        </select>
 
-<!-- SOORTEN -->
-<section class="view" id="soorten">
- <div class="panel">
-  <h2>Verdeling van boomsoorten</h2>
-  <p class="small">
-   De aantallen worden berekend op basis van de ingelezen WFS-records.
-  </p>
-  <div class="chart-grid">
-   <div class="chart-box">
-    <canvas id="speciesChart"></canvas>
-   </div>
-   <div class="chart-box">
-    <canvas id="topChart"></canvas>
-   </div>
-  </div>
- </div>
+        <label for="search">Zoek boomsoort</label>
+        <input id="search" type="search" placeholder="Typ een soortnaam...">
 
- <div class="panel">
-  <h2>Soortenregister</h2>
-  <div id="speciesTable"></div>
- </div>
-</section>
+        <button class="action" id="applyFilters" type="button">Filters toepassen</button>
+        <button class="action" id="clearFilters" type="button" style="margin-top:7px;background:#718075">Filters wissen</button>
 
-<!-- BIODIVERSITEIT -->
-<section class="view" id="bio">
- <div class="panel">
-  <h2>Biodiversiteit in Nijmegen</h2>
-  <p>
-   Een gevarieerd bomenbestand kan bijdragen aan een
-   veerkrachtige stedelijke natuur. De onderstaande
-   indicatoren beschrijven de verdeling van de
-   geregistreerde boomsoorten.
-  </p>
+        <h3>Top 10 boomsoorten</h3>
+        <div id="speciesList" class="species-list">Gegevens worden geladen...</div>
+      </aside>
+    </div>
+  </section>
 
-  <div class="chart-grid">
-   <div class="metric">
-    <strong id="shannon">–</strong>
-    Shannon-diversiteitsindex
-    <p class="small">
-     Hoger betekent meer diversiteit en/of een
-     gelijkmatigere verdeling.
-    </p>
-   </div>
+  <section class="view" id="soorten">
+    <div class="panel">
+      <h2>Verdeling van boomsoorten</h2>
+      <p class="small">De aantallen worden berekend op basis van de ingelezen WFS-records en volgen de actieve filters.</p>
+      <div class="chart-grid">
+        <div class="chart-box"><canvas id="speciesChart" aria-label="Verdeling van boomsoorten"></canvas></div>
+        <div class="chart-box"><canvas id="topChart" aria-label="Top tien boomsoorten"></canvas></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Soortenregister</h2>
+      <div id="speciesTable" class="table-wrap">Nog geen gegevens beschikbaar.</div>
+    </div>
+  </section>
 
-   <div class="metric">
-    <strong id="dominance">–</strong>
-    Aandeel grootste boomsoort
-    <p class="small">
-     Percentage van alle ingelezen bomen dat tot de
-     meest voorkomende soort behoort.
-    </p>
-   </div>
+  <section class="view" id="bio">
+    <div class="panel">
+      <h2>Biodiversiteit in Nijmegen</h2>
+      <p>Een gevarieerd bomenbestand kan bijdragen aan een veerkrachtige stedelijke natuur.</p>
+      <div class="chart-grid">
+        <div class="metric"><strong id="shannon">–</strong>Shannon-diversiteitsindex<p class="small">Hoger betekent meer diversiteit en/of een gelijkmatigere verdeling.</p></div>
+        <div class="metric"><strong id="dominance">–</strong>Aandeel grootste boomsoort<p class="small">Percentage van de geïdentificeerde bomen dat tot de meest voorkomende soort behoort.</p></div>
+        <div class="metric"><strong id="simpson">–</strong>Simpson-diversiteit<p class="small">1 minus de kans dat twee willekeurig gekozen bomen dezelfde soort hebben.</p></div>
+        <div class="metric"><strong id="evenness">–</strong>Shannon-evenness<p class="small">Mate waarin de bomen gelijkmatig over de soorten zijn verdeeld.</p></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Soortendominantie</h2>
+      <!-- FIX: diversity-box klasse voor extra hoogte labels -->
+      <div class="diversity-box"><canvas id="diversityChart" aria-label="Aandelen van de meest voorkomende boomsoorten"></canvas></div>
+    </div>
+    <div class="panel">
+      <h2>Inheemse en uitheemse soorten</h2>
+      <p class="small">Verwachte kolommen: <b>soort</b>, <b>classificatie</b>, <b>invasief</b>.</p>
+      <label for="taxonomyFile">Aanvullende ecologische soortenlijst (CSV)</label>
+      <input id="taxonomyFile" type="file" accept=".csv,text/csv">
+      <div id="taxonomyStatus" class="small">Nog geen aanvullende ecologische soortenlijst geladen.</div>
+      <div id="taxonomyResults" class="chart-grid"></div>
+    </div>
+  </section>
 
-   <div class="metric">
-    <strong id="simpson">–</strong>
-    Simpson-diversiteit
-    <p class="small">
-     1 minus de kans dat twee willekeurig gekozen bomen
-     dezelfde soort hebben.
-    </p>
-   </div>
+  <section class="view" id="wijk">
+    <div class="panel">
+      <h2>Biodiversiteit per wijk</h2>
+      <div id="wijkNotice" class="notice">Wijkgegevens worden geladen.</div>
+      <div id="wijkContent" class="table-wrap">Wijkgegevens worden geladen...</div>
+    </div>
+    <div class="panel">
+      <h2>Aantal geregistreerde bomen per wijk</h2>
+      <div class="chart-box"><canvas id="wijkChart" aria-label="Aantal bomen per wijk"></canvas></div>
+    </div>
+  </section>
 
-   <div class="metric">
-    <strong id="evenness">–</strong>
-    Shannon-evenness
-    <p class="small">
-     Mate waarin de bomen gelijkmatig over de soorten
-     zijn verdeeld.
-    </p>
-   </div>
-  </div>
- </div>
-
- <div class="panel">
-  <h2>Inheemse en uitheemse soorten</h2>
-
-  <div class="notice">
-   De gemeentelijke boomregistratie is geen volledige
-   ecologische classificatie. Een boomsoort wordt daarom
-   niet automatisch als inheems, uitheems of invasief
-   bestempeld.
-  </div>
-
-  <p class="small">
-   Voeg een gecontroleerde soortenlijst toe via de CSV-import.
-   Verwachte kolommen: soort, classificatie, invasief.
-   Classificatie: inheems of uitheems.
-   Invasief: ja of nee.
-  </p>
-
-  <input type="file" id="taxonomyFile" accept=".csv,text/csv">
-
-  <div id="taxonomyStatus" class="small">
-   Nog geen aanvullende ecologische soortenlijst geladen.
-  </div>
-
-  <div id="taxonomyResults"></div>
- </div>
-
- <div class="panel">
-  <h2>Soortendominantie</h2>
-  <div class="chart-box">
-   <canvas id="diversityChart"></canvas>
-  </div>
- </div>
-</section>
-
-<!-- WIJKEN -->
-<section class="view" id="wijk">
- <div class="panel">
-  <h2>Biodiversiteit per wijk</h2>
-
-  <div class="notice" id="wijkNotice">
-   De website zoekt automatisch naar een wijk- of buurtkenmerk
-   in de gemeentelijke boomgegevens.
-  </div>
-
-  <div id="wijkContent"></div>
-
-  <div class="chart-box">
-   <canvas id="wijkChart"></canvas>
-  </div>
- </div>
-</section>
-
-<!-- INFORMATIE -->
-<section class="view" id="informatie">
- <div class="panel">
-  <h2>Databron en verantwoording</h2>
-
-  <p>
-   <b>Primaire bron:</b>
-   Gemeente Nijmegen – Open Data, dataset Bomen.
-  </p>
-
-  <p>
-   <b>WFS-service:</b>
-  <class="small" id="wfsAddress">
-  </p>
-
-  <p>
-   <b>Kaartachtergrond:</b>
-   PDOK BRT Achtergrondkaart – Kadaster.
-  </p>
-
-  <p>
-   <b>Licentie gemeentelijke dataset:</b>
-   CC BY 4.0, controleer de bronvoorwaarden bij hergebruik.
-  </p>
-
-  <p>
-   <b>Laatste gegevensophaal:</b>
-   <span id="lastUpdate">–</span>
-  </p>
-
-  <p>
-   <b>Ingelezen WFS-laag:</b>
-   <span id="layerInfo">–</span>
-  </p>
-
-  <p>
-   <b>Aantal ingelezen records:</b>
-   <span id="recordInfo" class="small">–</span>
-  </p>
-
-  <p><b>Beschikbare velden:</b></p>
-  <div id="fieldInfo" class="small"></div>
-
-  <div class="notice">
-   De biodiversiteitsindicatoren zijn berekend op basis van
-   de ingelezen registratie. Ze zijn geen directe meting
-   van de volledige ecologische kwaliteit van de stad.
-  </div>
- </div>
-</section>
-
+  <section class="view" id="informatie">
+    <div class="panel">
+      <h2>Databron en verantwoording</h2>
+      <p>Gemeente Nijmegen – Open Data, WFS-diensten voor bomen en gebiedsindelingen.</p>
+      <div class="source-list">
+        <p><b>WFS bomen:</b> <a href="https://services.nijmegen.nl/geoservices/extern_BOR_Groen/ows?service=WFS&request=GetCapabilities" target="_blank" rel="noopener">GetCapabilities bomen</a></p>
+        <p><b>WFS wijken:</b> <a href="https://services.nijmegen.nl/geoservices/extern_GEO_Gebiedsindelingen/ows?service=WFS&request=GetCapabilities" target="_blank" rel="noopener">GetCapabilities gebiedsindelingen</a></p>
+        <p><b>Luchtfoto:</b> <a href="https://kaartviewer.gn.karelstad.nl/erdas-iws/ogc/wms/extern_Luchtfoto?SERVICE=WMS&REQUEST=GetCapabilities" target="_blank" rel="noopener">GetCapabilities luchtfoto</a></p>
+        <p><b>Kaart:</b> <a href="https://www.pdok.nl/" target="_blank" rel="noopener">PDOK</a></p>
+      </div>
+      <div class="good">De biodiversiteitsindicatoren zijn berekend op basis van de ingelezen registratie.</div>
+    </div>
+    <div class="panel">
+      <h2>Technische gegevens</h2>
+      <table><tbody>
+        <tr><td>Laatste update</td><td id="lastUpdate">–</td></tr>
+        <tr><td>Bomenlaag</td><td id="layerInfo">–</td></tr>
+        <tr><td>Aantal records</td><td id="recordInfo">–</td></tr>
+        <tr><td>Wijklaag</td><td id="wijkLayerInfo">–</td></tr>
+        <tr><td>Beschikbare velden</td><td id="fieldInfo">–</td></tr>
+        <tr><td>WFS bomenendpoint</td><td id="wfsAddress">–</td></tr>
+        <tr><td>WFS wijkenendpoint</td><td id="wfsWijkenAddress">–</td></tr>
+        <tr><td>Cache status</td><td id="cacheInfo">–</td></tr>
+      </tbody></table>
+    </div>
+  </section>
 </main>
 
-<footer>
- Gemeente Nijmegen – Open Data | Dataset Bomen |
- Kaartachtergrond © Kadaster / PDOK |
- Dashboard voor inwoners
-</footer>
-
+<footer>Gemeente Nijmegen – Open Data | Kaartachtergrond © Kadaster / PDOK | Dashboard voor inwoners</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<!-- FIX: chartjs-plugin-datalabels voor labels op staven -->
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
 
 <script>
 "use strict";
 
 /* =====================================================
    CONFIGURATIE
-===================================================== */
-
-const WFS =
-'https://services.nijmegen.nl/geoservices/extern_BOR_Groen/ows';
-
-const CITY_CENTER = [51.8426,5.8547];
-const PAGE_SIZE = 5000;
-
+   ===================================================== */
+const WFS            = "https://services.nijmegen.nl/geoservices/extern_BOR_Groen/ows";
+const WFS_WIJKEN     = "https://services.nijmegen.nl/geoservices/extern_GEO_Gebiedsindelingen/ows";
+const WMS_LUCHTFOTO  = "https://kaartviewer.gn.karelstad.nl/erdas-iws/ogc/wms/extern_Luchtfoto";
+const LUCHTFOTO_LAYER= "Luchtfoto2026_true.ecw";
+const WIJK_LAYER     = "GEO_IND_WIJKEN";
+const CITY_CENTER    = [51.8426, 5.8547];
+const PAGE_SIZE      = 5000;
+const MAX_PAGES      = 200;
 const VERIFIED_TAXONOMY = {};
+const CACHE_TTL_MS   = 24 * 60 * 60 * 1000;
+const CACHE_DB_NAME  = "BomenNijmegenCache";
+const CACHE_DB_VERSION = 1;
+const CACHE_STORE    = "features";
+const POPUP_MIN_WIDTH = 400;
+const POPUP_MAX_WIDTH = 600;
+const SPECIES_TOP_N  = 10;
+const WIJK_NAAM_VELD = "WIJKNAAM";
+
+// FIX: datalabels plugin globaal registreren voor Chart.js
+// Alleen registreren voor het diversityChart — overige charts
+// schakelen de plugin per instantie uit via plugins.datalabels.display:false
+Chart.register(ChartDataLabels);
+
+const $ = id => document.getElementById(id);
+let allFeatures    = [];
+let visibleFeatures= [];
+let allMarkers     = [];
+let fields         = [];
+let speciesField   = null;
+let layerName      = "";
+let wijkLayerName  = "";
+let gemeenteLayerName = "";
+let wijkFeatures   = [];
+let charts         = {};
+let taxonomy       = {...VERIFIED_TAXONOMY};
+let loadingToken   = 0;
+// FIX: totaal aantal bomen bewaren voor absolute aantallen in diversityChart
+let diversityTotal = 0;
+
+/* =====================================================
+   INDEXEDDB CACHE
+   ===================================================== */
+let _cacheDb = null;
+function openCacheDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(CACHE_DB_NAME, CACHE_DB_VERSION);
+    req.onupgradeneeded = event => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains(CACHE_STORE)) db.createObjectStore(CACHE_STORE);
+    };
+    req.onsuccess = event => resolve(event.target.result);
+    req.onerror   = event => reject(event.target.error);
+  });
+}
+async function getCacheDb() {
+  if (!_cacheDb) _cacheDb = await openCacheDb();
+  return _cacheDb;
+}
+async function cacheRead(layer) {
+  try {
+    const db = await getCacheDb();
+    return new Promise((resolve, reject) => {
+      const tx  = db.transaction(CACHE_STORE, "readonly");
+      const req = tx.objectStore(CACHE_STORE).get(layer);
+      req.onsuccess = e => resolve(e.target.result || null);
+      req.onerror   = e => reject(e.target.error);
+    });
+  } catch(err) { console.warn("Cache lezen mislukt:", err); return null; }
+}
+async function cacheWrite(layer, features, fieldList, sf) {
+  try {
+    const db = await getCacheDb();
+    return new Promise((resolve, reject) => {
+      const tx  = db.transaction(CACHE_STORE, "readwrite");
+      const req = tx.objectStore(CACHE_STORE).put(
+        { features, fields: fieldList, speciesField: sf, timestamp: Date.now() }, layer
+      );
+      req.onsuccess = () => resolve();
+      req.onerror   = e  => reject(e.target.error);
+    });
+  } catch(err) { console.warn("Cache schrijven mislukt:", err); }
+}
+async function cacheClear() {
+  try {
+    const db = await getCacheDb();
+    return new Promise((resolve, reject) => {
+      const tx  = db.transaction(CACHE_STORE, "readwrite");
+      const req = tx.objectStore(CACHE_STORE).clear();
+      req.onsuccess = () => resolve();
+      req.onerror   = e  => reject(e.target.error);
+    });
+  } catch(err) { console.warn("Cache wissen mislukt:", err); }
+}
+function cacheLeeftijdLabel(timestamp) {
+  if (!timestamp) return "geen cache";
+  const s = Math.floor((Date.now() - timestamp) / 1000);
+  if (s < 60)   return `${s} seconden geleden gecached`;
+  if (s < 3600) return `${Math.floor(s/60)} minuten geleden gecached`;
+  return `${Math.floor(s/3600)} uur geleden gecached`;
+}
 
 /* =====================================================
    STATUS EN HULPFUNCTIES
-===================================================== */
-
-const $ = id => document.getElementById(id);
-
-let allFeatures = [];
-let visibleFeatures = [];
-let fields = [];
-let speciesField = null;
-let layerName = '';
-let charts = {};
-let taxonomy = {...VERIFIED_TAXONOMY};
-
-function status(message,type='') {
- $('status').className='status '+type;
- $('status').textContent=message;
+   ===================================================== */
+function status(message, type = "") {
+  $("status").className   = "status " + type;
+  $("status").textContent = message;
 }
-
 function safe(value) {
- return String(value ?? '').replace(/[&<>"']/g,c=>({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
- }[c]));
+  return String(value ?? "").replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 }
-
-function normalize(value) {
- return String(value ?? '').trim().toLowerCase();
+function normalize(value) { return String(value ?? "").trim().toLocaleLowerCase("nl-NL"); }
+function findField(properties, terms) {
+  const keys = Object.keys(properties || {});
+  return keys.find(key => terms.some(term => normalize(key).includes(term)));
 }
-
-function findField(properties,terms) {
- const keys=Object.keys(properties || {});
- return keys.find(k =>
-  terms.some(term=>normalize(k).includes(term))
- );
+function getValue(properties, terms) {
+  const key = findField(properties, terms);
+  return key ? properties[key] : null;
 }
-
-function getValue(properties,terms) {
- const key=findField(properties,terms);
- return key ? properties[key] : null;
+function isYes(value) { return /^(ja|yes|true|1|waar|y)$/i.test(String(value ?? "").trim()); }
+function endpoint(baseUrl, params) {
+  const url = new URL(baseUrl);
+  Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, String(v)));
+  return url.toString();
 }
-
-function isYes(value) {
- return /^(ja|yes|true|1|waar)$/i.test(
-  String(value ?? '').trim()
- );
-}
-
-function endpoint(params) {
- return WFS+'?'+new URLSearchParams(params).toString();
-}
-
 function speciesName(feature) {
- const p=feature.properties || {};
- return String(
-  speciesField ? p[speciesField] : 'Onbekend'
- ).trim() || 'Onbekend';
+  const p = feature.properties || {};
+  return String(speciesField ? p[speciesField] : "Onbekend").trim() || "Onbekend";
 }
-
 function countsBySpecies(features) {
- const counts={};
-
- features.forEach(f=>{
-  const name=speciesName(f);
-  counts[name]=(counts[name]||0)+1;
- });
-
- return Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const counts = new Map();
+  features.forEach(f => { const n = speciesName(f); counts.set(n,(counts.get(n)||0)+1); });
+  return [...counts.entries()].sort((a,b) => b[1]-a[1]);
 }
-
-function formatNumber(number) {
- return Number(number).toLocaleString('nl-NL');
+function formatNumber(n) { return Number(n||0).toLocaleString("nl-NL"); }
+function escapeCsv(v)    { return '"'+String(v??"").replace(/"/g,'""')+'"'; }
+function parseCsv(text) {
+  const input=text.replace(/^\uFEFF/,"");
+  let header="",quoted=false;
+  for(let i=0;i<input.length;i++){
+    const c=input[i];
+    if(c==='"') quoted=!quoted;
+    if((c==="\n"||c==="\r")&&!quoted) break;
+    if(!quoted) header+=c;
+  }
+  const delimiter=(header.match(/;/g)||[]).length>=(header.match(/,/g)||[]).length?";":","
+  const rows=[]; let row=[],cell=""; quoted=false;
+  for(let i=0;i<input.length;i++){
+    const c=input[i],next=input[i+1];
+    if(c==='"'&&quoted&&next==='"'){cell+='"';i++;}
+    else if(c==='"') quoted=!quoted;
+    else if(c===delimiter&&!quoted){row.push(cell);cell="";}
+    else if((c==="\n"||c==="\r")&&!quoted){
+      if(c==="\r"&&next==="\n")i++;
+      row.push(cell);rows.push(row);row=[];cell="";
+    } else cell+=c;
+  }
+  if(cell.length||row.length){row.push(cell);rows.push(row);}
+  return rows.filter(r=>r.some(v=>String(v).trim()!==""));
 }
 
 /* =====================================================
-   KAART EN PDOK
-===================================================== */
+   KAART EN COÖRDINATEN
+   ===================================================== */
+if (typeof L==="undefined"||typeof Chart==="undefined") {
+  status("Een of meer kaart- of grafiekbibliotheken konden niet worden geladen.","error");
+  throw new Error("Leaflet of Chart.js ontbreekt.");
+}
+const map = L.map("map").setView(CITY_CENTER, 12);
+L.tileLayer("https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png",{
+  minZoom:6,maxZoom:19,maxNativeZoom:14,opacity:0.62,
+  attribution:'&copy; <a href="https://www.kadaster.nl/" target="_blank" rel="noopener">Kadaster</a> / <a href="https://www.pdok.nl/" target="_blank" rel="noopener">PDOK</a> – BRT Achtergrondkaart'
+}).addTo(map);
 
-const map=L.map('map').setView(CITY_CENTER,12);
-
-L.tileLayer(
- 'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png',
- {
-  minZoom:6,
-  maxZoom:19,
-  attribution:
-   '© Kadaster / PDOK – BRT Achtergrondkaart'
- }
-).addTo(map);
-
-const clusters=L.markerClusterGroup({
- chunkedLoading:true,
- chunkInterval:200,
- chunkDelay:30,
- maxClusterRadius:45,
- disableClusteringAtZoom:18,
- spiderfyOnMaxZoom:true
+map.createPane("luchtfotoPane");
+map.getPane("luchtfotoPane").style.zIndex=300;
+const luchtfotoLayer=L.tileLayer.wms(WMS_LUCHTFOTO,{
+  pane:"luchtfotoPane",layers:LUCHTFOTO_LAYER,
+  format:"image/png",transparent:false,version:"1.3.0",
+  attribution:"Luchtfoto 2026 – Gemeente Nijmegen"
 });
 
+map.createPane("wijkenPane");
+map.getPane("wijkenPane").style.zIndex=350;
+const wijkStyleNormaal={color:"#8a8f8b",weight:1,opacity:.85,fillColor:"#9bc77c",fillOpacity:.04};
+const wijkStyleHover  ={weight:1.5,color:"#707672",fillOpacity:.12};
+const wijkStyleActief ={color:"#174b36",weight:2.5,opacity:1,fillColor:"#174b36",fillOpacity:.18};
+
+const wijkenLayer=L.geoJSON(null,{
+  pane:"wijkenPane", style:wijkStyleNormaal,
+  onEachFeature:(feature,layer)=>{
+    const naam=(feature.properties||{})["WIJKNAAM"]||"Onbekende wijk";
+    layer.bindTooltip(naam,{sticky:true,className:"wijk-tooltip"});
+    layer.on({
+      mouseover: e=>{ if($("wijkFilter").value!==naam) e.target.setStyle(wijkStyleHover); },
+      mouseout:  e=>{ if($("wijkFilter").value!==naam) wijkenLayer.resetStyle(e.target); },
+      click:     e=>{ setWijkFilter($("wijkFilter").value===naam?"":naam); L.DomEvent.stopPropagation(e); }
+    });
+  }
+}).addTo(map);
+
+map.createPane("gemeentePane");
+map.getPane("gemeentePane").style.zIndex=360;
+const gemeenteLayer=L.geoJSON(null,{
+  pane:"gemeentePane",interactive:false,
+  style:{color:"#991511",weight:2.5,opacity:1,fill:false}
+}).addTo(map);
+
+const clusters=L.markerClusterGroup({
+  chunkedLoading:true,chunkInterval:200,chunkDelay:30,
+  maxClusterRadius:45,disableClusteringAtZoom:18,spiderfyOnMaxZoom:true
+});
 map.addLayer(clusters);
 
-function markerColor(feature) {
- const p=feature.properties || {};
-
- if(isYes(getValue(p,['monumentaal']))) {
-  return '#d18b29';
- }
-
- if(isYes(getValue(p,['waardevol']))) {
-  return '#7253a6';
- }
-
- return '#27834b';
+function markerColor(feature){
+  const p=feature.properties||{};
+  if(isYes(getValue(p,["monumentaal"]))) return "#d18b29";
+  if(isYes(getValue(p,["waardevol"])))   return "#7253a6";
+  return "#27834b";
 }
-
-function popupContent(feature) {
- const p=feature.properties || {};
-
- const rows=Object.entries(p).map(([key,val])=>
-  '<tr><td>'+safe(key)+'</td><td>'+
-  safe(val)+'</td></tr>'
- ).join('');
-
- return '<b>Boom in Nijmegen</b><table>'+
- rows+'</table>';
+function popupContent(feature){
+  const rows=Object.entries(feature.properties||{})
+    .map(([k,v])=>`<tr><td>${safe(k)}</td><td>${safe(v)}</td></tr>`).join("");
+  return `<b>Boom in Nijmegen</b><div class="table-wrap"><table>${rows}</table></div>`;
 }
-
-function extractLatLon(geometry) {
- if (!geometry || !geometry.coordinates) return null;
-
- let coords = geometry.coordinates;
-
- while (Array.isArray(coords[0])) {
-  coords = coords[0];
- }
-
- let [x, y] = coords;
- if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-
- if (x > 1000 && y > 1000) {
-  return rdToWgs84(x, y);
- }
-
- if (x > 50 && x < 54 && y > 3 && y < 8) {
-  return [x, y];
- }
-
- return [y, x];
+function rdToWgs84(x,y){
+  if(typeof proj4!=="undefined"){
+    if(!proj4.defs("EPSG:28992"))
+      proj4.defs("EPSG:28992","+proj=sterea +lat_0=52.15616055555555 +lon_0=5.38763888888889 +k=0.9999079 +x_0=155000 +y_0=463000 +ellps=bessel +towgs84=565.2369,50.0087,465.658,0.406857330322398,-0.350732676542563,1.8703473836068,4.0812 +units=m +no_defs");
+    const [lon,lat]=proj4("EPSG:28992","EPSG:4326",[x,y]);
+    return [lat,lon];
+  }
+  const dX=(x-155000)*1e-5,dY=(y-463000)*1e-5;
+  const lat=52.15517440+(3235.65389*dY-32.58297*dX*dX-.24750*dY*dY-.84978*dX*dX*dY-.06550*dY*dY*dY-.01709*dX*dX*dY*dY)/3600;
+  const lon=5.38720621+(5260.52916*dX+105.94684*dX*dY+2.45656*dX*dY*dY-.81885*dX*dX*dX+.05594*dX*dY*dY*dY-.05607*dX*dX*dX*dY)/3600;
+  return [lat,lon];
 }
-
-function rdToWgs84(x, y) {
- const dX = (x - 155000) * 1e-5;
- const dY = (y - 463000) * 1e-5;
-
- const lat = 52.15517440 +
-  (3235.65389 * dY - 32.58297 * dX * dX - 0.24750 * dY * dY -
-   0.84978 * dX * dX * dY - 0.06550 * dY * dY * dY - 0.01709 * dX * dX * dY * dY) / 3600;
-
- const lon = 5.38720621 +
-  (5260.52916 * dX + 105.94684 * dX * dY + 2.45656 * dX * dY * dY -
-   0.81885 * dX * dX * dX + 0.05594 * dX * dY * dY * dY - 0.05607 * dX * dX * dX * dY) / 3600;
-
- return [lat, lon];
+function extractLatLon(geometry){
+  if(!geometry||!geometry.coordinates) return null;
+  let coords=geometry.coordinates;
+  while(Array.isArray(coords[0])) coords=coords[0];
+  const [x,y]=coords;
+  if(!Number.isFinite(x)||!Number.isFinite(y)) return null;
+  if(Math.abs(x)>1000&&Math.abs(y)>1000) return rdToWgs84(x,y);
+  if(x>50&&x<54&&y>3&&y<8) return [x,y];
+  if(x>3&&x<8&&y>50&&y<54) return [y,x];
+  return [y,x];
 }
-
-function drawMap(features) {
- clusters.clearLayers();
- const markers = [];
-
- features.forEach(feature => {
-  const latLon = extractLatLon(feature.geometry);
-  if (!latLon) return;
-
-  const [lat, lon] = latLon;
-  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return;
-
-  const marker = L.circleMarker([lat, lon], {
-   radius: 5,
-   color: '#ffffff',
-   weight: 1,
-   fillColor: markerColor(feature),
-   fillOpacity: 0.9
+function normalizeGeoJsonCoords(coords){
+  if(!Array.isArray(coords)) return coords;
+  if(typeof coords[0]==="number"&&typeof coords[1]==="number"){
+    const [x,y]=coords;
+    if(Math.abs(x)>1000&&Math.abs(y)>1000){const [lat,lon]=rdToWgs84(x,y);return [lon,lat];}
+    if(x>50&&x<54&&y>3&&y<8) return [y,x];
+    return [x,y];
+  }
+  return coords.map(normalizeGeoJsonCoords);
+}
+function buildAllMarkers(features){
+  allMarkers=[];
+  features.forEach((feature,index)=>{
+    const latLon=extractLatLon(feature.geometry);
+    if(!latLon){allMarkers.push(null);return;}
+    const [lat,lon]=latLon;
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<-90||lat>90||lon<-180||lon>180){
+      allMarkers.push(null);return;
+    }
+    const marker=L.circleMarker([lat,lon],{
+      radius:5,color:"#fff",weight:1,fillColor:markerColor(feature),fillOpacity:.9
+    });
+    marker.bindPopup(popupContent(feature),{
+      maxWidth:POPUP_MAX_WIDTH,minWidth:POPUP_MIN_WIDTH
+    });
+    marker._featureIndex=index;
+    allMarkers.push(marker);
   });
-
-  marker.bindPopup(popupContent(feature));
-  markers.push(marker);
- });
-
- clusters.addLayers(markers);
-
- if (markers.length && !map._userMoved) {
-  const bounds = clusters.getBounds();
-  if (bounds.isValid()) {
-   map.fitBounds(bounds, { padding:[30, 30], maxZoom: 14 });
-  }
- }
 }
-/* =====================================================
-   WFS CAPABILITIES
-===================================================== */
-
-async function loadCapabilities() {
- const response=await fetch(endpoint({
-  service:'WFS',
-  version:'2.0.0',
-  request:'GetCapabilities'
- }));
-
- if(!response.ok) {
-  throw Error(
-   'GetCapabilities mislukt: HTTP '+response.status
-  );
- }
-
- const xml=new DOMParser().parseFromString(
-  await response.text(),
-  'text/xml'
- );
-
- if(xml.querySelector('parsererror')) {
-  throw Error('WFS-capabilities konden niet worden gelezen');
- }
-
- const names=[
-  ...xml.getElementsByTagNameNS('*','FeatureType')
- ].map(node=>{
-  const name=node.getElementsByTagNameNS('*','Name')[0];
-  return name?.textContent?.trim();
- }).filter(Boolean);
-
- if(!names.length) {
-  throw Error('Geen WFS-lagen gevonden');
- }
-
- const select=$('layer');
- select.innerHTML='';
-
- names.forEach(name=>{
-  const option=document.createElement('option');
-  option.value=name;
-  option.textContent=name;
-  select.appendChild(option);
- });
-
- const preferred=
-  names.find(n=>/GRN_BOMEN/i.test(n)) ||
-  names.find(n=>/BOMEN/i.test(n)) ||
-  names.find(n=>/BOOM/i.test(n)) ||
-  names[0];
-
- select.value=preferred;
-
- return preferred;
+function drawMap(features){
+  clusters.clearLayers();
+  const visibleIndices=new Set(features.map(f=>f._markerIndex));
+  const toAdd=[];
+  allMarkers.forEach((marker,i)=>{ if(marker&&visibleIndices.has(i)) toAdd.push(marker); });
+  clusters.addLayers(toAdd);
+  if(toAdd.length&&!map._userMoved){
+    const bounds=clusters.getBounds();
+    if(bounds.isValid()) map.fitBounds(bounds,{padding:[30,30],maxZoom:14});
+  }
+}
+function updateWijkStijlen(actieveNaam){
+  wijkenLayer.eachLayer(layer=>{
+    const naam=(layer.feature?.properties||{})["WIJKNAAM"]||"";
+    layer.setStyle(naam===actieveNaam?wijkStyleActief:wijkStyleNormaal);
+  });
+}
+function setWijkFilter(naam){
+  const select=$("wijkFilter");
+  select.removeEventListener("change",onWijkFilterChange);
+  select.value=naam;
+  select.addEventListener("change",onWijkFilterChange);
+  updateWijkStijlen(naam);
+  applyFilters();
 }
 
 /* =====================================================
-   WFS DATA EN PAGINERING
-===================================================== */
-
-async function getPage(layer,startIndex) {
- const response=await fetch(endpoint({
-  service:'WFS',
-  version:'2.0.0',
-  request:'GetFeature',
-  typeNames:layer,
-  outputFormat:'application/json',
-  srsName:'EPSG:4326',
-  count:String(PAGE_SIZE),
-  startIndex:String(startIndex)
- }));
-
- if(!response.ok) {
-  throw Error(
-   'WFS-data niet beschikbaar: HTTP '+response.status
-  );
- }
-
- const data=await response.json();
-
- if(!Array.isArray(data.features)) {
-  throw Error(
-   'De WFS leverde geen GeoJSON-features op'
-  );
- }
-
- return data;
+   WFS-CAPABILITIES EN LAGEN
+   ===================================================== */
+async function fetchLayerNames(baseUrl){
+  const response=await fetch(endpoint(baseUrl,{service:"WFS",version:"2.0.0",request:"GetCapabilities"}));
+  if(!response.ok) throw new Error(`GetCapabilities mislukt: HTTP ${response.status}`);
+  const xml=new DOMParser().parseFromString(await response.text(),"application/xml");
+  if(xml.querySelector("parsererror")) throw new Error("WFS-capabilities konden niet worden gelezen.");
+  return [...xml.getElementsByTagNameNS("*","FeatureType")].map(node=>{
+    const name=[...node.children].find(c=>c.localName==="Name");
+    return name?.textContent?.trim();
+  }).filter(Boolean);
 }
-
-async function loadTrees(layer) {
- layerName=layer;
- allFeatures=[];
- clusters.clearLayers();
-
- status('Verbinden met de gemeentelijke WFS...');
-
- let startIndex=0;
- let pageCount=0;
- let firstPage=true;
-
- while(true) {
-  pageCount++;
-
-  if(pageCount>200) {
-   throw Error(
-    'Veiligheidslimiet bereikt: controleer paginering.'
-   );
+async function detectBomenLayer(){
+  const names=await fetchLayerNames(WFS);
+  if(!names.length) throw new Error("Geen WFS-bomenlagen gevonden.");
+  return names.find(n=>/boom|bomen/i.test(n))||names[0];
+}
+async function loadWijken(){
+  $("wfsWijkenAddress").textContent=WFS_WIJKEN;
+  try {
+    const names=await fetchLayerNames(WFS_WIJKEN);
+    if(!names.length) throw new Error("Geen gebiedsindelingslagen gevonden.");
+    wijkLayerName=names.find(n=>n===WIJK_LAYER)||WIJK_LAYER;
+    $("wijkLayerInfo").textContent=wijkLayerName;
+    const response=await fetch(endpoint(WFS_WIJKEN,{
+      service:"WFS",version:"2.0.0",request:"GetFeature",
+      typeNames:wijkLayerName,outputFormat:"application/json",srsName:"EPSG:4326"
+    }));
+    if(!response.ok) throw new Error(`HTTP ${response.status}`);
+    const geojson=await response.json();
+    if(!Array.isArray(geojson.features)) throw new Error("WFS gaf geen GeoJSON-features terug.");
+    geojson.features.forEach(f=>{
+      if(f.geometry?.coordinates) f.geometry.coordinates=normalizeGeoJsonCoords(f.geometry.coordinates);
+    });
+    wijkFeatures=geojson.features;
+    wijkenLayer.clearLayers();
+    wijkenLayer.addData(geojson);
+    const gc=names.filter(n=>/gemeente/i.test(n)&&!/(wijk|buurt|stadsdeel)/i.test(n));
+    gemeenteLayerName=gc.find(n=>/(grens|gebied|gemeente)/i.test(n))||gc[0]||"";
+    if(!gemeenteLayerName){gemeenteLayer.clearLayers();return;}
+    const gr=await fetch(endpoint(WFS_WIJKEN,{
+      service:"WFS",version:"2.0.0",request:"GetFeature",
+      typeNames:gemeenteLayerName,outputFormat:"application/json",srsName:"EPSG:4326"
+    }));
+    if(!gr.ok) throw new Error(`HTTP ${gr.status}`);
+    const gj=await gr.json();
+    if(!Array.isArray(gj.features)) throw new Error("Gemeentegrens: geen features.");
+    gj.features.forEach(f=>{
+      if(f.geometry?.coordinates) f.geometry.coordinates=normalizeGeoJsonCoords(f.geometry.coordinates);
+    });
+    gemeenteLayer.clearLayers();
+    gemeenteLayer.addData(gj);
+  } catch(err){
+    console.warn("Wijkgrenzen konden niet worden geladen:",err);
   }
-
-  status(
-   'Boomgegevens ophalen... '+
-   formatNumber(allFeatures.length)+
-   ' bomen verwerkt.'
-  );
-
-  const data=await getPage(layer,startIndex);
-  const page=data.features;
-
-  if(firstPage) {
-   if(!page.length) {
-    throw Error('Geen bomen gevonden');
-   }
-
-   fields=Object.keys(page[0].properties || {});
-
-   speciesField=findField(
-    page[0].properties,
-    ['boomsoort','soortnaam','soort','species']
-   );
-   
-   firstPage=false;
-  }
-
-  if(!page.length) break;
-
-  allFeatures.push(...page);
-  startIndex+=page.length;
-
-  if(page.length<PAGE_SIZE) break;
- }
-
- if(!allFeatures.length) {
-  throw Error('Geen bomen ontvangen');
- }
-
- $('lastUpdate').textContent=
-  new Date().toLocaleString('nl-NL');
-
- $('layerInfo').textContent=layer;
- $('recordInfo').textContent=
-  formatNumber(allFeatures.length);
-
- $('fieldInfo').textContent=fields.join(', ');
- $('wfsAddress').textContent=WFS;
-
- applyFilters();
-
- status(
-  formatNumber(allFeatures.length)+
-  ' WFS-records ontvangen. Controleer bij de bron '+
-  'of de volledige dataset is opgehaald.',
-  'success'
- );
 }
 
 /* =====================================================
-   FILTERS
-===================================================== */
-
-function applyFilters() {
- const selected=$('speciesFilter').value;
- const special=$('specialFilter').value;
- const search=normalize($('search').value);
-
- visibleFeatures=allFeatures.filter(f=>{
-  const p=f.properties || {};
-  const name=speciesName(f);
-
-  if(selected && name!==selected) return false;
-
-  if(search && !normalize(name).includes(search)) {
-   return false;
-  }
-
-  if(special==='valuable' &&
-   !isYes(getValue(p,['waardevol']))) {
-   return false;
-  }
-
-  if(special==='monumental' &&
-   !isYes(getValue(p,['monumentaal']))) {
-   return false;
-  }
-
-  return true;
- });
-
- drawMap(visibleFeatures);
- updateDashboard(visibleFeatures);
+   BOMEN LADEN — MET INDEXEDDB CACHE
+   ===================================================== */
+async function getPage(layer,startIndex){
+  const response=await fetch(endpoint(WFS,{
+    service:"WFS",version:"2.0.0",request:"GetFeature",
+    typeNames:layer,outputFormat:"application/json",
+    srsName:"EPSG:4326",count:PAGE_SIZE,startIndex
+  }));
+  if(!response.ok) throw new Error(`WFS-data niet beschikbaar: HTTP ${response.status}`);
+  const data=await response.json();
+  if(!Array.isArray(data.features)) throw new Error("De WFS leverde geen GeoJSON-features op.");
+  return data;
 }
-</script>
+async function loadTrees(layer,forceRefresh=false){
+  const token=++loadingToken;
+  layerName=layer;
+  allFeatures=[];
+  allMarkers=[];
+  clusters.clearLayers();
+  if(!forceRefresh){
+    status("Cache controleren...","loading");
+    const cached=await cacheRead(layer);
+    if(cached&&(Date.now()-cached.timestamp)<CACHE_TTL_MS){
+      if(token!==loadingToken) return;
+      allFeatures  =cached.features;
+      fields       =cached.fields;
+      speciesField =cached.speciesField;
+      allFeatures.forEach((f,i)=>f._markerIndex=i);
+      $("lastUpdate").textContent =new Date(cached.timestamp).toLocaleString("nl-NL");
+      $("layerInfo").textContent  =layer;
+      $("recordInfo").textContent =formatNumber(allFeatures.length);
+      $("fieldInfo").textContent  =fields.join(", ");
+      $("wfsAddress").textContent =WFS;
+      $("cacheInfo").textContent  =cacheLeeftijdLabel(cached.timestamp);
+      status(`${formatNumber(allFeatures.length)} bomen geladen uit cache (${cacheLeeftijdLabel(cached.timestamp)}).`,"success");
+      buildAllMarkers(allFeatures);
+      updateSpeciesFilter(countsBySpecies(allFeatures));
+      updateWijkFilterDropdown();
+      applyFilters();
+      return;
+    }
+  }
+  status("Verbinden met de gemeentelijke WFS...","loading");
+  let startIndex=0,pageCount=0,firstPage=true;
+  while(true){
+    if(token!==loadingToken) return;
+    pageCount++;
+    if(pageCount>MAX_PAGES) throw new Error("Veiligheidslimiet bereikt.");
+    status(`Boomgegevens ophalen... ${formatNumber(allFeatures.length)} bomen verwerkt.`,"loading");
+    const data=await getPage(layer,startIndex);
+    const page=data.features;
+    if(firstPage){
+      if(!page.length) throw new Error("Geen bomen gevonden in de geselecteerde WFS-laag.");
+      fields      =Object.keys(page[0].properties||{});
+      speciesField=findField(page[0].properties,["boomsoort","soortnaam","soort","species"]);
+      console.info("Soortveld:",speciesField,"| Velden:",fields.join(", "));
+      firstPage=false;
+    }
+    if(!page.length) break;
+    allFeatures.push(...page);
+    startIndex+=page.length;
+    if(page.length<PAGE_SIZE) break;
+  }
+  if(token!==loadingToken) return;
+  if(!allFeatures.length) throw new Error("Geen boomrecords ontvangen.");
+  allFeatures.forEach((f,i)=>f._markerIndex=i);
+  $("lastUpdate").textContent =new Date().toLocaleString("nl-NL");
+  $("layerInfo").textContent  =layer;
+  $("recordInfo").textContent =formatNumber(allFeatures.length);
+  $("fieldInfo").textContent  =fields.join(", ");
+  $("wfsAddress").textContent =WFS;
+  $("cacheInfo").textContent  ="Zojuist opgehaald van WFS — wordt gecached";
+  status("Gegevens opslaan in cache...","loading");
+  await cacheWrite(layer,allFeatures,fields,speciesField);
+  $("cacheInfo").textContent="Zojuist gecached";
+  status(`${formatNumber(allFeatures.length)} WFS-records ontvangen en gecached.`,"success");
+  buildAllMarkers(allFeatures);
+  updateSpeciesFilter(countsBySpecies(allFeatures));
+  updateWijkFilterDropdown();
+  applyFilters();
+}
 
-
-<script>
 /* =====================================================
-   DASHBOARD KPI'S
-===================================================== */
-
-function updateDashboard(features) {
- const counts=countsBySpecies(features);
- const allCounts=countsBySpecies(allFeatures);
-
- const known=counts.filter(x=>x[0]!=='Onbekend');
- const total=features.length;
-
- let valuable=0;
- let monumental=0;
-
- features.forEach(f=>{
-  const p=f.properties || {};
-
-  if(isYes(getValue(p,['waardevol']))) valuable++;
-  if(isYes(getValue(p,['monumentaal']))) monumental++;
- });
-
- $('total').textContent=formatNumber(total);
- $('speciesCount').textContent=formatNumber(known.length);
- $('valuable').textContent=formatNumber(valuable);
- $('monumental').textContent=formatNumber(monumental);
-
- updateSpeciesFilter(allCounts);
- updateSpeciesList(counts);
- updateSpeciesCharts(counts, total);
- updateDiversity(counts, total);
- updateTaxonomy(counts);
- updateWijken(features);
+   WIJKFILTER DROPDOWN
+   ===================================================== */
+function updateWijkFilterDropdown(){
+  const select=$("wijkFilter");
+  const previous=select.value;
+  select.removeEventListener("change",onWijkFilterChange);
+  select.replaceChildren(new Option("Alle wijken",""));
+  const namen=[...new Set(
+    allFeatures.map(f=>(f.properties||{})[WIJK_NAAM_VELD])
+      .filter(n=>n&&String(n).trim()!=="")
+  )].sort((a,b)=>String(a).localeCompare(String(b),"nl"));
+  namen.forEach(naam=>select.add(new Option(naam,naam)));
+  if([...select.options].some(o=>o.value===previous)) select.value=previous;
+  select.addEventListener("change",onWijkFilterChange);
 }
 
-function updateSpeciesFilter(counts) {
- const select=$('speciesFilter');
- const previous=select.value;
-
- select.innerHTML=
-  '<option value="">Alle boomsoorten</option>';
-
- counts.forEach(([name])=>{
-  if(name==='Onbekend') return;
-
-  const option=document.createElement('option');
-  option.value=name;
-  option.textContent=name;
-  select.appendChild(option);
- });
-
- if([...select.options].some(o=>o.value===previous)) {
-  select.value=previous;
- }
+/* =====================================================
+   FILTERS EN DASHBOARD
+   ===================================================== */
+function applyFilters(){
+  const selectedWijk  =$("wijkFilter").value;
+  const selectedSoort =$("speciesFilter").value;
+  const special       =$("specialFilter").value;
+  const search        =normalize($("search").value);
+  visibleFeatures=allFeatures.filter(feature=>{
+    const p=feature.properties||{};
+    const name=speciesName(feature);
+    if(selectedWijk  &&(p[WIJK_NAAM_VELD]||"")!==selectedWijk)     return false;
+    if(selectedSoort &&name!==selectedSoort)                        return false;
+    if(search        &&!normalize(name).includes(search))           return false;
+    if(special==="valuable"   &&!isYes(getValue(p,["waardevol"])))  return false;
+    if(special==="monumental" &&!isYes(getValue(p,["monumentaal"])))return false;
+    return true;
+  });
+  updateWijkStijlen(selectedWijk);
+  drawMap(visibleFeatures);
+  updateDashboard(visibleFeatures);
 }
-
-function updateSpeciesList(counts) {
- if(!counts.length) {
-  $('speciesList').innerHTML='<p class="small">Geen bomen gevonden voor dit filter.</p>';
-  return;
- }
-
- $('speciesList').innerHTML=
-  counts.slice(0,20).map(([name,count])=>
-   '<div class="species"><span>'+
-   safe(name)+'</span><b>'+
-   formatNumber(count)+'</b></div>'
-  ).join('');
+function onWijkFilterChange(){
+  updateWijkStijlen($("wijkFilter").value);
+  applyFilters();
+}
+function updateSpeciesFilter(counts){
+  const select=$("speciesFilter");
+  const previous=select.value;
+  select.removeEventListener("change",applyFilters);
+  select.replaceChildren(new Option("Alle boomsoorten",""));
+  counts.forEach(([name])=>{ if(name!=="Onbekend") select.add(new Option(name,name)); });
+  if([...select.options].some(o=>o.value===previous)) select.value=previous;
+  select.addEventListener("change",applyFilters);
+}
+function updateDashboard(features){
+  const counts=countsBySpecies(features);
+  const known=counts.filter(([n])=>n!=="Onbekend");
+  let valuable=0,monumental=0;
+  features.forEach(f=>{
+    const p=f.properties||{};
+    if(isYes(getValue(p,["waardevol"])))   valuable++;
+    if(isYes(getValue(p,["monumentaal"]))) monumental++;
+  });
+  $("total").textContent       =formatNumber(features.length);
+  $("speciesCount").textContent=formatNumber(known.length);
+  $("valuable").textContent    =formatNumber(valuable);
+  $("monumental").textContent  =formatNumber(monumental);
+  updateSpeciesList(counts);
+  updateSpeciesCharts(counts,features.length);
+  updateDiversity(counts);
+  updateTaxonomy(counts);
+  updateWijkAnalysis(features);
+}
+function updateSpeciesList(counts){
+  if(!counts.length){$("speciesList").textContent="Geen bomen gevonden voor dit filter.";return;}
+  $("speciesList").innerHTML=counts.slice(0,SPECIES_TOP_N).map(([name,count])=>
+    `<div class="species"><span>${safe(name)}</span><b>${formatNumber(count)}</b></div>`
+  ).join("");
 }
 
 /* =====================================================
    GRAFIEKEN
-===================================================== */
-
-function createChart(id,type,labels,datasets,options={}) {
- if(charts[id]) charts[id].destroy();
-
- const ctx=$(id);
- if(!ctx) return;
-
- charts[id]=new Chart(ctx,{
-  type:type,
-  data:{
-   labels:labels,
-   datasets:datasets
-  },
-  options:{
-   responsive:true,
-   maintainAspectRatio:false,
-   plugins:{
-    legend:{display:type==='doughnut'}
-   },
-   ...options
-  }
- });
-}
-
-function updateSpeciesCharts(counts, total) {
- const top=counts
-  .filter(x=>x[0]!=='Onbekend')
-  .slice(0,10);
-
- createChart(
-  'speciesChart',
-  'doughnut',
-  top.map(x=>x[0]),
-  [{
-   data:top.map(x=>x[1]),
-   backgroundColor:[
-    '#174b36','#39875a','#8dbb75','#d3a54c',
-    '#6799a0','#8c76aa','#b4a1c6','#a5bd8a',
-    '#c28e66','#71917e'
-   ]
-  }]
- );
-
- createChart(
-  'topChart',
-  'bar',
-  top.map(x=>x[0]),
-  [{
-   label:'Aantal bomen',
-   data:top.map(x=>x[1]),
-   backgroundColor:'#39875a'
-  }],
-  {indexAxis:'y'}
- );
-
- $('speciesTable').innerHTML=
-  '<table><thead><tr>'+
-  '<th>Boomsoort</th>'+
-  '<th>Aantal</th>'+
-  '<th>Aandeel</th>'+
-  '</tr></thead><tbody>'+
-  counts.map(([name,count])=>
-   '<tr><td>'+safe(name)+'</td><td>'+
-   formatNumber(count)+'</td><td>'+
-   (total?
-    (100*count/total).toFixed(2):0)+
-   '%</td></tr>'
-  ).join('')+
-  '</tbody></table>';
-}
-
-/* =====================================================
-   BIODIVERSITEITSINDICATOREN
-===================================================== */
-
-function updateDiversity(counts,total) {
- const valid=counts.filter(x=>x[0]!=='Onbekend');
- const sum=valid.reduce((s,x)=>s+x[1],0);
-
- if(!sum || valid.length===0) {
-  $('shannon').textContent='–';
-  $('simpson').textContent='–';
-  $('evenness').textContent='–';
-  $('dominance').textContent='–';
-  if(charts.diversityChart) charts.diversityChart.destroy();
-  return;
- }
-
- const proportions=valid.map(x=>x[1]/sum);
-
- const shannon=-proportions.reduce((s,p)=>
-  s+(p>0?p*Math.log(p):0),0
- );
-
- const simpson=1-proportions.reduce(
-  (s,p)=>s+p*p,0
- );
-
- const evenness=valid.length>1?
-  shannon/Math.log(valid.length):0;
-
- const dominance=valid[0][1]/sum*100;
-
- $('shannon').textContent=shannon.toFixed(3);
- $('simpson').textContent=simpson.toFixed(3);
- $('evenness').textContent=evenness.toFixed(3);
- $('dominance').textContent=
-  dominance.toFixed(1)+'%';
-
- createChart(
-  'diversityChart',
-  'bar',
-  valid.slice(0,15).map(x=>x[0]),
-  [{
-   label:'Aandeel (%)',
-   data:valid.slice(0,15).map(x=>100*x[1]/sum),
-   backgroundColor:'#39875a'
-  }],
-  {indexAxis:'y'}
- );
-}
-
-/* =====================================================
-   ECOLOGISCHE CLASSIFICATIE
-===================================================== */
-
-function updateTaxonomy(counts) {
- let native=0;
- let foreign=0;
- let invasive=0;
- let unknown=0;
-
- counts.forEach(([name,count])=>{
-  const item=taxonomy[normalize(name)];
-
-  if(!item) {
-   unknown+=count;
-   return;
-  }
-
-  if(item.classificatie==='inheems') {
-   native+=count;
-  } else if(item.classificatie==='uitheems') {
-   foreign+=count;
-  } else {
-   unknown+=count;
-  }
-
-  if(item.invasief===true) {
-   invasive+=count;
-  }
- });
-
- $('taxonomyResults').innerHTML=
-  '<div class="cards" style="grid-template-columns:repeat(2,1fr)">'+
-
-  '<div class="metric"><strong>'+
-  formatNumber(native)+
-  '</strong>Inheemse bomen</div>'+
-
-  '<div class="metric"><strong>'+
-  formatNumber(foreign)+
-  '</strong>Uitheemse bomen</div>'+
-
-  '<div class="metric"><strong>'+
-  formatNumber(invasive)+
-  '</strong>Geregistreerde invasieve bomen</div>'+
-
-  '<div class="metric"><strong>'+
-  formatNumber(unknown)+
-  '</strong>Nog niet geclassificeerd</div>'+
-
-  '</div>'+
-  '<p class="small">'+
-  formatNumber(native+foreign)+
-  ' bomen met een bekende herkomstclassificatie.</p>';
-}
-
-$('taxonomyFile').addEventListener('change',async event=>{
- const file=event.target.files[0];
-
- if(!file) return;
-
- try {
-  const text=await file.text();
-
-  const lines=text
-   .replace(/^\uFEFF/,'')
-   .split(/\r?\n/);
-
-  const delimiter=lines[0].includes(';')?';':',';
-
-  const headers=lines[0].split(delimiter).map(normalize);
-
-  const idx={
-   species:headers.indexOf('soort'),
-   classification:headers.indexOf('classificatie'),
-   invasive:headers.indexOf('invasief')
-  };
-
-  if(Object.values(idx).some(i=>i<0)) {
-   throw Error(
-    'CSV moet kolommen soort, classificatie en invasief bevatten.'
-   );
-  }
-
-  taxonomy={};
-
-  lines.slice(1).forEach(line=>{
-   if(!line.trim()) return;
-
-   const cols=line.split(delimiter).map(x=>x.trim());
-
-   const classification=normalize(
-    cols[idx.classification]
-   );
-
-   if(!['inheems','uitheems'].includes(classification)) {
-    return;
-   }
-
-   taxonomy[normalize(cols[idx.species])]={
-    classificatie:classification,
-    invasief:/^(ja|true|1)$/i.test(
-     cols[idx.invasive] || ''
-    )
-   };
+   ===================================================== */
+// FIX: createChart schakelt datalabels standaard UIT voor alle charts
+//      behalve het diversityChart, dat zijn eigen configuratie krijgt.
+function createChart(id,type,labels,datasets,options={}){
+  const canvas=$(id);if(!canvas) return;
+  if(charts[id]) charts[id].destroy();
+  charts[id]=new Chart(canvas,{
+    type,data:{labels,datasets},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:type==="doughnut"},
+        // Datalabels standaard uitgeschakeld — diversityChart overschrijft dit
+        datalabels:{display:false}
+      },
+      ...options
+    }
   });
+}
 
-  $('taxonomyStatus').textContent=
-   Object.keys(taxonomy).length+
-   ' soorten ingelezen uit de aanvullende soortenlijst.';
+function updateSpeciesCharts(counts,total){
+  const top=counts.filter(([n])=>n!=="Onbekend").slice(0,10);
+  const palette=["#174b36","#39875a","#8dbb75","#d3a54c","#6799a0","#8c76aa","#b4a1c6","#a5bd8a","#c28e66","#71917e"];
+  createChart("speciesChart","doughnut",top.map(x=>x[0]),[{data:top.map(x=>x[1]),backgroundColor:palette}]);
+  createChart("topChart","bar",top.map(x=>x[0]),[{label:"Aantal bomen",data:top.map(x=>x[1]),backgroundColor:"#39875a"}],{indexAxis:"y"});
+  $("speciesTable").innerHTML=`<table><thead><tr><th>Boomsoort</th><th>Aantal</th><th>Aandeel</th></tr></thead><tbody>${
+    counts.map(([n,c])=>`<tr><td>${safe(n)}</td><td>${formatNumber(c)}</td><td>${total?(100*c/total).toFixed(2):"0.00"}%</td></tr>`).join("")
+  }</tbody></table>`;
+}
 
-  updateTaxonomy(countsBySpecies(visibleFeatures));
+function updateDiversity(counts){
+  const valid=counts.filter(([n])=>n!=="Onbekend");
+  const sum=valid.reduce((t,i)=>t+i[1],0);
+  if(!sum||!valid.length){
+    ["shannon","simpson","evenness","dominance"].forEach(id=>$(id).textContent="–");
+    if(charts.diversityChart){charts.diversityChart.destroy();delete charts.diversityChart;}
+    return;
+  }
+  const p=valid.map(i=>i[1]/sum);
+  const shannon =-p.reduce((a,v)=>a+(v>0?v*Math.log(v):0),0);
+  const simpson  =1-p.reduce((a,v)=>a+v*v,0);
+  const evenness =valid.length>1?shannon/Math.log(valid.length):0;
+  const dominance=valid[0][1]/sum*100;
+  $("shannon").textContent =shannon.toFixed(3);
+  $("simpson").textContent =simpson.toFixed(3);
+  $("evenness").textContent=evenness.toFixed(3);
+  $("dominance").textContent=dominance.toFixed(1)+"%";
 
- } catch(error) {
-  $('taxonomyStatus').textContent=
-   'Fout: '+error.message;
- }
+  const top15      = valid.slice(0,15);
+  const labels     = top15.map(x=>x[0]);
+  const percentages= top15.map(x=>100*x[1]/sum);
+  const absoluten  = top15.map(x=>x[1]);
+  diversityTotal   = sum;
+
+  const canvas=$("diversityChart");if(!canvas) return;
+  if(charts.diversityChart) charts.diversityChart.destroy();
+
+  // FIX: diversityChart met datalabels — toont absoluut aantal + percentage per staaf
+  charts.diversityChart=new Chart(canvas,{
+    type:"bar",
+    data:{
+      labels,
+      datasets:[{
+        label:"Aandeel (%)",
+        data:percentages,
+        backgroundColor:"#39875a",
+        // Absoluut aantal opslaan als extra data voor gebruik in datalabels
+        absoluten
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      indexAxis:"y",
+      layout:{ padding:{ right:130 } },
+      scales:{
+        x:{
+          display:true,
+          title:{ display:true, text:"Aandeel (%)" },
+          // Extra ruimte rechts zodat labels niet afgekapt worden
+          grace:"15%"
+        },
+        y:{ display:true }
+      },
+      plugins:{
+        legend:{ display:false },
+        datalabels:{
+          display:true,
+          anchor:"end",
+          align:"end",
+          color:"#23352b",
+          font:{ size:11 },
+          // FIX: label toont absoluut aantal + percentage
+          formatter:(value, context)=>{
+            const abs=context.dataset.absoluten[context.dataIndex];
+            return `${formatNumber(abs)} (${value.toFixed(1)}%)`;
+          }
+        }
+      }
+    },
+    plugins:[ChartDataLabels]
+  });
+}
+
+/* =====================================================
+   ECOLOGISCHE CLASSIFICATIE EN CSV-IMPORT
+   ===================================================== */
+function updateTaxonomy(counts){
+  let native=0,foreign=0,invasive=0,unknown=0;
+  counts.forEach(([name,count])=>{
+    const item=taxonomy[normalize(name)];
+    if(!item){unknown+=count;return;}
+    if(item.classificatie==="inheems") native+=count;
+    else if(item.classificatie==="uitheems") foreign+=count;
+    else unknown+=count;
+    if(item.invasief===true) invasive+=count;
+  });
+  $("taxonomyResults").innerHTML=`
+    <div class="metric"><strong>${formatNumber(native)}</strong>Inheemse bomen</div>
+    <div class="metric"><strong>${formatNumber(foreign)}</strong>Uitheemse bomen</div>
+    <div class="metric"><strong>${formatNumber(invasive)}</strong>Geregistreerde invasieve bomen</div>
+    <div class="metric"><strong>${formatNumber(unknown)}</strong>Nog niet geclassificeerd</div>
+    <p class="small">${formatNumber(native+foreign)} bomen met bekende herkomst.</p>`;
+}
+$("taxonomyFile").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];if(!file) return;
+  try {
+    const rows=parseCsv(await file.text());
+    if(!rows.length) throw new Error("Het CSV-bestand is leeg.");
+    const headers=rows[0].map(normalize);
+    const idx={species:headers.indexOf("soort"),classification:headers.indexOf("classificatie"),invasive:headers.indexOf("invasief")};
+    if(Object.values(idx).some(i=>i<0)) throw new Error("CSV moet kolommen soort, classificatie en invasief bevatten.");
+    const next={};
+    rows.slice(1).forEach(row=>{
+      const cl=normalize(row[idx.classification]),sp=normalize(row[idx.species]);
+      if(!sp||!["inheems","uitheems"].includes(cl)) return;
+      next[sp]={classificatie:cl,invasief:/^(ja|true|1|yes)$/i.test(row[idx.invasive]||"")};
+    });
+    taxonomy=next;
+    $("taxonomyStatus").textContent=`${Object.keys(taxonomy).length} soorten ingelezen.`;
+    updateTaxonomy(countsBySpecies(visibleFeatures));
+  } catch(err){$("taxonomyStatus").textContent="Fout: "+err.message;}
 });
 
 /* =====================================================
    WIJKANALYSE
-===================================================== */
-
-function updateWijken(features) {
- const wijkField = 'WIJKNAAM'; 
-
- if(!wijkField) {
-  $('wijkNotice').textContent=
-   'Geen herkenbaar wijk- of buurtveld gevonden in de ingelezen WFS-laag. '+
-   'De wijkanalyse wordt pas beschikbaar na koppeling van een officiële '+
-   'wijkgrenzenlaag en ruimtelijke koppeling van de bomen.';
-
-  $('wijkContent').innerHTML=
-   '<p class="small">De bomen worden niet op basis van aannames aan wijken toegewezen.</p>';
-
-  if(charts.wijkChart) {
-   charts.wijkChart.destroy();
+   ===================================================== */
+function updateWijkAnalysis(features){
+  const groups={};
+  if(!features.length){
+    $("wijkNotice").textContent="Geen bomen beschikbaar voor wijkanalyse.";
+    $("wijkContent").textContent="Pas de filters aan om resultaten te tonen.";
+    if(charts.wijkChart){charts.wijkChart.destroy();delete charts.wijkChart;}
+    return;
   }
-
-  return;
- }
-
- const groups={};
-
- features.forEach(f=>{
-  const name=f.properties?.[wijkField] || 'Onbekend';
-
-  if(!groups[name]) {
-   groups[name]={
-    total:0,
-    species:new Set()
-   };
+  const eersteFeature=features[0]?.properties||{};
+  if(!(WIJK_NAAM_VELD in eersteFeature)){
+    $("wijkNotice").textContent=`Veld '${WIJK_NAAM_VELD}' niet gevonden in de bomenregistratie.`;
+    $("wijkContent").textContent="Geen wijkgegevens beschikbaar.";
+    if(charts.wijkChart){charts.wijkChart.destroy();delete charts.wijkChart;}
+    return;
   }
-
-  groups[name].total++;
-  groups[name].species.add(speciesName(f));
- });
-
- const rows=Object.entries(groups).sort(
-  (a,b)=>b[1].total-a[1].total
- );
-
- $('wijkNotice').textContent=
-  'Wijkanalyse op basis van veld: '+wijkField;
-
- $('wijkContent').innerHTML=
-  '<table><thead><tr>'+
-  '<th>Wijk/buurt</th>'+
-  '<th>Bomen</th>'+
-  '<th>Soorten</th>'+
-  '</tr></thead><tbody>'+
-
-  rows.map(([name,g])=>
-   '<tr><td>'+safe(name)+'</td><td>'+
-   formatNumber(g.total)+'</td><td>'+
-   g.species.size+'</td></tr>'
-  ).join('')+
-
-  '</tbody></table>';
-
- createChart(
-  'wijkChart',
-  'bar',
-  rows.slice(0,15).map(x=>x[0]),
-  [{
-   label:'Aantal bomen',
-   data:rows.slice(0,15).map(x=>x[1].total),
-   backgroundColor:'#39875a'
-  }],
-  {indexAxis:'y'}
- );
+  features.forEach(f=>{
+    const naam=String((f.properties||{})[WIJK_NAAM_VELD]||"").trim()||"Onbekend";
+    if(!groups[naam]) groups[naam]={total:0,species:new Set()};
+    groups[naam].total++;
+    groups[naam].species.add(speciesName(f));
+  });
+  $("wijkNotice").textContent=`Wijkanalyse op basis van veld '${WIJK_NAAM_VELD}' in de bomenregistratie.`;
+  const rows=Object.entries(groups).sort((a,b)=>b[1].total-a[1].total);
+  if(!rows.length){
+    $("wijkContent").textContent="Geen bomen aan een wijk kunnen koppelen.";
+    if(charts.wijkChart){charts.wijkChart.destroy();delete charts.wijkChart;}
+    return;
+  }
+  $("wijkContent").innerHTML=`<table><thead><tr><th>Wijk</th><th>Bomen</th><th>Soorten</th></tr></thead><tbody>${
+    rows.map(([n,g])=>`<tr><td>${safe(n)}</td><td>${formatNumber(g.total)}</td><td>${g.species.size}</td></tr>`).join("")
+  }</tbody></table>`;
+  createChart("wijkChart","bar",rows.slice(0,15).map(x=>x[0]),[{
+    label:"Aantal bomen",data:rows.slice(0,15).map(x=>x[1].total),backgroundColor:"#39875a"
+  }],{indexAxis:"y"});
 }
 
 /* =====================================================
-   CSV EXPORT
-===================================================== */
-
-function downloadCSV() {
- if(!visibleFeatures.length) {
-  alert('Er zijn geen boomgegevens om te exporteren.');
-  return;
- }
-
- const headers=fields;
-
- const lines=[
-  headers.map(csvCell).join(';')
- ];
-
- visibleFeatures.forEach(feature=>{
-  const p=feature.properties || {};
-
-  lines.push(
-   headers.map(h=>csvCell(p[h])).join(';')
-  );
- });
-
- const blob=new Blob(
-  ['\uFEFF'+lines.join('\r\n')],
-  {type:'text/csv;charset=utf-8'}
- );
-
- const url=URL.createObjectURL(blob);
-
- const a=document.createElement('a');
- a.href=url;
- a.download='bomen-nijmegen.csv';
- a.click();
-
- URL.revokeObjectURL(url);
-}
-
-function csvCell(value) {
- return '"'+String(value ?? '').replace(/"/g,'""')+'"';
+   CSV-EXPORT
+   ===================================================== */
+function downloadCSV(){
+  if(!visibleFeatures.length){alert("Geen gegevens om te exporteren.");return;}
+  const lines=[fields.map(escapeCsv).join(";")];
+  visibleFeatures.forEach(f=>{
+    const p=f.properties||{};
+    lines.push(fields.map(field=>escapeCsv(p[field])).join(";"));
+  });
+  const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="bomen-nijmegen.csv";
+  document.body.appendChild(a);a.click();a.remove();
+  URL.revokeObjectURL(url);
 }
 
 /* =====================================================
    NAVIGATIE EN BEDIENING
-===================================================== */
-
-document.querySelectorAll('.tabs button').forEach(button=>{
- button.addEventListener('click',()=>{
-  document.querySelectorAll('.tabs button').forEach(b=>
-   b.classList.remove('active')
-  );
-
-  document.querySelectorAll('.view').forEach(v=>
-   v.classList.remove('active')
-  );
-
-  button.classList.add('active');
-
-  $(button.dataset.view).classList.add('active');
-
-  setTimeout(()=>{
-   map.invalidateSize();
-  },100);
- });
+   ===================================================== */
+document.querySelectorAll(".tabs button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    btn.classList.add("active");
+    $(btn.dataset.view).classList.add("active");
+    setTimeout(()=>{map.invalidateSize();Object.values(charts).forEach(c=>c.resize());},100);
+  });
 });
-
-$('applyFilters').addEventListener('click',applyFilters);
-$('speciesFilter').addEventListener('change',applyFilters);
-$('specialFilter').addEventListener('change',applyFilters);
-$('search').addEventListener('input',applyFilters);
-
-$('clearFilters').addEventListener('click',()=>{
- $('speciesFilter').value='';
- $('specialFilter').value='';
- $('search').value='';
-
- applyFilters();
+$("toggleLuchtfoto").addEventListener("change",e=>{e.target.checked?map.addLayer(luchtfotoLayer):map.removeLayer(luchtfotoLayer);});
+$("toggleWijken").addEventListener("change",e=>{e.target.checked?map.addLayer(wijkenLayer):map.removeLayer(wijkenLayer);});
+$("toggleGemeente").addEventListener("change",e=>{e.target.checked?map.addLayer(gemeenteLayer):map.removeLayer(gemeenteLayer);});
+$("applyFilters").addEventListener("click",applyFilters);
+$("wijkFilter").addEventListener("change",onWijkFilterChange);
+$("speciesFilter").addEventListener("change",applyFilters);
+$("specialFilter").addEventListener("change",applyFilters);
+$("search").addEventListener("input",applyFilters);
+$("clearFilters").addEventListener("click",()=>{
+  $("wijkFilter").value="";$("speciesFilter").value="";
+  $("specialFilter").value="";$("search").value="";
+  updateWijkStijlen("");applyFilters();
 });
-
-$('refresh').addEventListener('click',()=>{
- loadTrees($('layer').value).catch(e=>
-  status('Fout bij ophalen: '+e.message,'error')
- );
+$("refresh").addEventListener("click",async()=>{
+  try{
+    status("Cache wissen...","loading");
+    await cacheClear();
+    $("cacheInfo").textContent="Cache gewist";
+    await loadWijken();
+    await loadTrees(layerName,true);
+  } catch(err){status("Fout bij vernieuwen: "+err.message,"error");}
 });
-
-$('layer').addEventListener('change',()=>{
- loadTrees($('layer').value).catch(e=>
-  status('Fout bij ophalen: '+e.message,'error')
- );
-});
-
-$('download').addEventListener(
- 'click',downloadCSV
-);
-
-$('zoomCity').addEventListener('click',()=>{
- map.setView(CITY_CENTER,12);
-});
-
-map.on('movestart',()=>{
- map._userMoved=true;
-});
+$("download").addEventListener("click",downloadCSV);
+$("zoomCity").addEventListener("click",()=>{map._userMoved=false;map.setView(CITY_CENTER,12);});
+map.on("movestart",()=>{map._userMoved=true;});
 
 /* =====================================================
-   START VAN HET DASHBOARD
-===================================================== */
-
+   START
+   ===================================================== */
 (async()=>{
- try {
-  status('WFS-service controleren...');
-
-  const layer=await loadCapabilities();
-
-  await loadTrees(layer);
-
- } catch(error) {
-  console.error(error);
-
-  status(
-   'Kan de gemeentelijke WFS niet volledig laden: '+
-   error.message+
-   '. Controleer internetverbinding, CORS en WFS-beschikbaarheid.',
-   'error'
-  );
- }
+  try{
+    await getCacheDb();
+    $("wfsAddress").textContent=WFS;
+    $("wfsWijkenAddress").textContent=WFS_WIJKEN;
+    status("Opstarten...","loading");
+    const wijkPromise=loadWijken();
+    const layer=await detectBomenLayer();
+    await loadTrees(layer);
+    await wijkPromise;
+  } catch(err){
+    console.error(err);
+    status("Kan de gemeentelijke WFS niet laden: "+err.message+". Controleer internetverbinding en CORS.","error");
+  }
 })();
-
 </script>
-
 </body>
 </html>
+
+							<script>
+                            	
+							</script>
+                        </body>
+                        </html>
+                    
